@@ -28,8 +28,8 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     const table = `<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%">
       <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料</th><th>おすすめ購入日の実質価格</th></tr>` +
       data.rows.map(r => `<tr>
-        <td>${r.image ? `<img src="${r.image}" alt="" width="64" loading="lazy">` : ""}</td>
-        <td>${r.name || ""}</td>
+        <td>${r.image ? `<a href="${r.url}" rel="nofollow sponsored"><img src="${r.image}" alt="" width="64" loading="lazy"></a>` : ""}</td>
+        <td><a href="${r.url}" rel="nofollow sponsored">${r.name || ""}</a></td>
         <td><a href="${r.url}" rel="nofollow sponsored">${r.seller}</a></td>
         <td style="text-align:right">${r.price.toLocaleString()}円${r.premiumPrice && r.premiumPrice !== r.price ? `<br>プレミアム価格 ${r.premiumPrice.toLocaleString()}円` : ""}${r.discountedPrice ? `<br>割引価格 ${r.discountedPrice.toLocaleString()}円` : ""}</td>
         <td style="text-align:right">${r.point.toLocaleString()}pt${r.pointTimes ? `（${r.pointTimes}倍）` : ""}${r.premiumPoint && r.premiumPoint !== r.point ? `<br>プレミアム会員 ${r.premiumPoint.toLocaleString()}pt` : ""}</td>
