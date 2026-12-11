@@ -42,12 +42,20 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     const data = await res.json();
     if (!data.rows || !data.rows.length) { box.textContent = "該当する商品が見つかりませんでした。"; return; }
     const c = data.campaign;
-    const table = `<table>
-      <colgroup><col style="width:88px"><col><col style="width:130px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col style="width:150px"></colgroup>
-      <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料</th><th>おすすめ購入日</th></tr>` +
-      data.rows.map(r => {
+    const p = data.patterns || {};
+    const patternRows = [
+      ["送料無料・ポイント還元込 最安", p.freePoint],
+      ["送料無料・ポイント還元含まず 最安", p.freeNoPoint],
+      ["送料有料・ポイント還元込 最安", p.paidPoint],
+      ["送料有料・ポイント還元含まず 最安", p.paidNoPoint]
+    ].filter(([, r]) => r);
+    const table = `<h2>Yahoo!ショッピング</h2><table>
+      <colgroup><col style="width:190px"><col style="width:88px"><col><col style="width:130px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col style="width:150px"></colgroup>
+      <tr><th>パターン</th><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料</th><th>おすすめ購入日</th></tr>` +
+      patternRows.map(([label, r]) => {
         const s = c ? Math.min(Math.floor(Math.floor(r.price / 1.1) * 0.04), 2000) : 0;
         return `<tr>
+        <td>${label}</td>
         <td>${r.image ? `<a href="${r.url}" rel="nofollow sponsored"><img src="${r.image}" alt="" loading="lazy"></a>` : ""}</td>
         <td class="name"><a href="${r.url}" rel="nofollow sponsored" title="${(r.name || "").replace(/"/g, "&quot;")}">${r.name || ""}</a></td>
         <td class="seller"><a href="${r.url}" rel="nofollow sponsored">${r.seller}</a></td>
