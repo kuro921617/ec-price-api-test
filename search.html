@@ -3,7 +3,23 @@
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>商品検索 | PC・家電 購入ルート比較</title>
 <meta name="description" content="型番・JANコード・商品名で検索し、価格からポイント還元を差し引いた実質負担額で店舗を順位付けします。">
-<style>body{font-family:"BIZ UDGothic","Hiragino Sans",sans-serif;max-width:760px;margin:0 auto;padding:16px;line-height:1.7}h1{font-size:1.4rem}input{font-size:1rem;padding:8px;width:70%}button{font-size:1rem;padding:8px 16px}.note{color:#555;font-size:.9rem}li{margin:6px 0}</style>
+<style>
+body{font-family:"BIZ UDGothic","Hiragino Sans",sans-serif;max-width:1100px;margin:0 auto;padding:16px;line-height:1.6;color:#222}
+h1{font-size:1.4rem}
+input{font-size:1rem;padding:8px;width:min(70%,560px)}
+button{font-size:1rem;padding:8px 16px}
+.note{color:#555;font-size:.9rem}
+table{border-collapse:collapse;width:100%;table-layout:fixed;margin-top:12px;font-size:.95rem}
+th,td{border:1px solid #ccc;padding:8px;vertical-align:top;word-break:break-word}
+th{background:#f2f2f2;white-space:nowrap}
+.num{text-align:right;white-space:nowrap}
+.sub{display:block;color:#555;font-size:.85em;white-space:nowrap}
+.name a{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.seller a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+img{width:72px;height:72px;object-fit:contain;display:block}
+strong{font-size:1.05em}
+@media (max-width:700px){table{font-size:.85rem}img{width:48px;height:48px}}
+</style>
 </head>
 <body>
 <h1>商品検索</h1>
@@ -15,31 +31,35 @@
 <p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。価格・ポイントは検索時点の情報で変動します。</p>
 <script>
 const API_BASE = "https://ec-price-search.blacksugar0331.workers.dev";
+const fmtDate = (iso) => { const [y, m, d] = iso.split("-"); return `${Number(m)}/${Number(d)}`; };
 document.getElementById("f").addEventListener("submit", async (e) => {
   e.preventDefault();
   const q = document.getElementById("q").value.trim();
   const box = document.getElementById("result");
-  if (!API_BASE) { box.textContent = "検索機能は準備中です。"; return; }
   box.textContent = "検索中…";
   try {
     const res = await fetch(API_BASE + "/search?q=" + encodeURIComponent(q));
     const data = await res.json();
     if (!data.rows || !data.rows.length) { box.textContent = "該当する商品が見つかりませんでした。"; return; }
-    const table = `<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%">
-      <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料</th><th>おすすめ購入日の実質価格</th></tr>` +
-      data.rows.map(r => `<tr>
-        <td>${r.image ? `<a href="${r.url}" rel="nofollow sponsored"><img src="${r.image}" alt="" width="64" loading="lazy"></a>` : ""}</td>
-        <td><a href="${r.url}" rel="nofollow sponsored">${r.name || ""}</a></td>
-        <td><a href="${r.url}" rel="nofollow sponsored">${r.seller}</a></td>
-        <td style="text-align:right">${r.price.toLocaleString()}円${r.premiumPrice && r.premiumPrice !== r.price ? `<br>プレミアム価格 ${r.premiumPrice.toLocaleString()}円` : ""}${r.discountedPrice ? `<br>割引価格 ${r.discountedPrice.toLocaleString()}円` : ""}</td>
-        <td style="text-align:right">${r.point.toLocaleString()}pt${r.pointTimes ? `（${r.pointTimes}倍）` : ""}${r.premiumPoint && r.premiumPoint !== r.point ? `<br>プレミアム会員 ${r.premiumPoint.toLocaleString()}pt` : ""}</td>
-        <td style="text-align:right"><strong>${r.effective.toLocaleString()}円</strong></td>
-        <td>${r.shippingFree ? "送料無料" : "+送料"}</td>
-        <td>${data.campaign ? (() => { const s = Math.min(Math.floor(Math.floor(r.price / 1.1) * 0.04), 2000); return `${data.campaign.nextDate}${data.campaign.isToday ? "（今日）" : `（あと${data.campaign.waitDays}日）`}<br><strong>${(r.effective - s).toLocaleString()}円</strong>（さらに最大${s.toLocaleString()}pt）`; })() : "-"}</td></tr>`).join("") + "</table>";
     const c = data.campaign;
+    const table = `<table>
+      <colgroup><col style="width:88px"><col><col style="width:130px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col style="width:150px"></colgroup>
+      <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料</th><th>おすすめ購入日</th></tr>` +
+      data.rows.map(r => {
+        const s = c ? Math.min(Math.floor(Math.floor(r.price / 1.1) * 0.04), 2000) : 0;
+        return `<tr>
+        <td>${r.image ? `<a href="${r.url}" rel="nofollow sponsored"><img src="${r.image}" alt="" loading="lazy"></a>` : ""}</td>
+        <td class="name"><a href="${r.url}" rel="nofollow sponsored" title="${(r.name || "").replace(/"/g, "&quot;")}">${r.name || ""}</a></td>
+        <td class="seller"><a href="${r.url}" rel="nofollow sponsored">${r.seller}</a></td>
+        <td class="num">${r.price.toLocaleString()}円${r.premiumPrice && r.premiumPrice !== r.price ? `<span class="sub">プレミアム ${r.premiumPrice.toLocaleString()}円</span>` : ""}${r.discountedPrice ? `<span class="sub">割引 ${r.discountedPrice.toLocaleString()}円</span>` : ""}</td>
+        <td class="num">${r.point.toLocaleString()}pt${r.pointTimes ? `<span class="sub">${r.pointTimes}倍</span>` : ""}${r.premiumPoint && r.premiumPoint !== r.point ? `<span class="sub">プレミアム ${r.premiumPoint.toLocaleString()}pt</span>` : ""}</td>
+        <td class="num"><strong>${r.effective.toLocaleString()}円</strong></td>
+        <td style="white-space:nowrap">${r.shippingFree ? "送料無料" : "+送料"}</td>
+        <td class="num">${c ? `${fmtDate(c.nextDate)}${c.isToday ? "（今日）" : `（あと${c.waitDays}日）`}<span class="sub">実質 <strong>${(r.effective - s).toLocaleString()}円</strong></span><span class="sub">さらに最大${s.toLocaleString()}pt</span>` : "-"}</td></tr>`;
+      }).join("") + "</table>";
     const campaign = c ? `<p><strong>購入タイミング:</strong> ${c.isToday
-      ? `今日（${c.nextDate}）はYahoo! ${c.name}です。エントリーしてPayPay系決済で買うと、さらに最大${c.saving.toLocaleString()}pt分お得になり、実質は約${c.effectiveOnDay.toLocaleString()}円です。`
-      : `${c.nextDate}（あと${c.waitDays}日）のYahoo! ${c.name}にエントリーしてPayPay系決済で買うと、さらに最大${c.saving.toLocaleString()}pt分お得になり、実質は約${c.effectiveOnDay.toLocaleString()}円です。価格変動・在庫切れのリスクと比べてご判断ください。`}
+      ? `今日（${fmtDate(c.nextDate)}）はYahoo! ${c.name}です。エントリーしてPayPay系決済で買うと、さらに最大${c.saving.toLocaleString()}pt分お得になり、実質は約${c.effectiveOnDay.toLocaleString()}円です。`
+      : `${fmtDate(c.nextDate)}（あと${c.waitDays}日）のYahoo! ${c.name}にエントリーしてPayPay系決済で買うと、さらに最大${c.saving.toLocaleString()}pt分お得になり、実質は約${c.effectiveOnDay.toLocaleString()}円です。価格変動・在庫切れのリスクと比べてご判断ください。`}
       <a href="${c.sourceUrl}">キャンペーン詳細</a></p>` : "";
     box.innerHTML = table +
       (data.amazonUrl ? `<p><a href="${data.amazonUrl}" rel="nofollow sponsored">Amazonで価格を確認する</a></p>` : "") +
