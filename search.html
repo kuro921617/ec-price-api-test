@@ -24,14 +24,23 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     const res = await fetch(API_BASE + "/search?q=" + encodeURIComponent(q));
     const data = await res.json();
     if (!data.rows || !data.rows.length) { box.textContent = "該当する商品が見つかりませんでした。"; return; }
-    box.innerHTML = "<ol>" + data.rows.map(r =>
-      `<li>${r.image ? `<img src="${r.image}" alt="" width="80" loading="lazy" style="vertical-align:middle;margin-right:8px">` : ""}<a href="${r.url}" rel="nofollow sponsored">${r.seller}</a>：${r.price.toLocaleString()}円 − ポイント${r.point.toLocaleString()} = 実質${r.effective.toLocaleString()}円（${r.shippingFree ? "送料無料" : "+送料"}）</li>`
-    ).join("") + "</ol>" +
-    (data.amazonUrl ? `<p><a href="${data.amazonUrl}" rel="nofollow sponsored">Amazonで価格を確認する</a></p>` : "") +
-    (data.campaign ? `<p><strong>購入タイミング:</strong> ${data.campaign.isToday
-      ? `今日はYahoo! ${data.campaign.name}です。エントリーしてPayPay系決済で買うと最大${data.campaign.saving.toLocaleString()}円相当の上乗せが見込め、実質は約${data.campaign.effectiveOnDay.toLocaleString()}円です。`
-      : `次のYahoo! ${data.campaign.name}は${data.campaign.nextDate}（あと${data.campaign.waitDays}日）です。待ってエントリー後にPayPay系決済で買うと最大${data.campaign.saving.toLocaleString()}円相当の上乗せが見込め、実質は約${data.campaign.effectiveOnDay.toLocaleString()}円です。価格変動・在庫切れのリスクと比べてご判断ください。`}
-      <a href="${data.campaign.sourceUrl}">キャンペーン詳細</a></p>` : "");
+    const table = `<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;width:100%">
+      <tr><th>商品</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料</th></tr>` +
+      data.rows.map(r => `<tr>
+        <td>${r.image ? `<img src="${r.image}" alt="" width="64" loading="lazy">` : ""}</td>
+        <td><a href="${r.url}" rel="nofollow sponsored">${r.seller}</a></td>
+        <td style="text-align:right">${r.price.toLocaleString()}円</td>
+        <td style="text-align:right">${r.point.toLocaleString()}pt</td>
+        <td style="text-align:right"><strong>${r.effective.toLocaleString()}円</strong></td>
+        <td>${r.shippingFree ? "送料無料" : "+送料"}</td></tr>`).join("") + "</table>";
+    const c = data.campaign;
+    const campaign = c ? `<p><strong>購入タイミング:</strong> ${c.isToday
+      ? `今日（${c.nextDate}）はYahoo! ${c.name}です。エントリーしてPayPay系決済で買うと、さらに最大${c.saving.toLocaleString()}pt分お得になり、実質は約${c.effectiveOnDay.toLocaleString()}円です。`
+      : `${c.nextDate}（あと${c.waitDays}日）のYahoo! ${c.name}にエントリーしてPayPay系決済で買うと、さらに最大${c.saving.toLocaleString()}pt分お得になり、実質は約${c.effectiveOnDay.toLocaleString()}円です。価格変動・在庫切れのリスクと比べてご判断ください。`}
+      <a href="${c.sourceUrl}">キャンペーン詳細</a></p>` : "";
+    box.innerHTML = table +
+      (data.amazonUrl ? `<p><a href="${data.amazonUrl}" rel="nofollow sponsored">Amazonで価格を確認する</a></p>` : "") +
+      campaign;
   } catch { box.textContent = "検索に失敗しました。時間をおいて再度お試しください。"; }
 });
 </script>
