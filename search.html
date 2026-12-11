@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>商品検索 | PC・家電 購入ルート比較</title>
+<meta name="description" content="型番・JANコード・商品名で検索し、価格からポイント還元を差し引いた実質負担額で店舗を順位付けします。">
+<style>body{font-family:"BIZ UDGothic","Hiragino Sans",sans-serif;max-width:760px;margin:0 auto;padding:16px;line-height:1.7}h1{font-size:1.4rem}input{font-size:1rem;padding:8px;width:70%}button{font-size:1rem;padding:8px 16px}.note{color:#555;font-size:.9rem}li{margin:6px 0}</style>
+</head>
+<body>
+<h1>商品検索</h1>
+<p>型番、JANコード、商品名のいずれかで検索できます。同一商品を売る店舗を集め、販売価格からポイント還元を差し引いた実質負担額の安い順に表示します。</p>
+<form id="f"><input id="q" placeholder="例: SV18 FF HE / 5025155139349 / ダイソン V12" required>
+<button type="submit">検索</button></form>
+<div id="result"></div>
+<p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。価格・ポイントは検索時点の情報で変動します。</p>
+<script>
+const API_BASE = ""; // バックエンド接続後にURLを設定する
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const q = document.getElementById("q").value.trim();
+  const box = document.getElementById("result");
+  if (!API_BASE) { box.textContent = "検索機能は準備中です。"; return; }
+  box.textContent = "検索中…";
+  try {
+    const res = await fetch(API_BASE + "/search?q=" + encodeURIComponent(q));
+    const data = await res.json();
+    if (!data.rows || !data.rows.length) { box.textContent = "該当する商品が見つかりませんでした。"; return; }
+    box.innerHTML = "<ol>" + data.rows.map(r =>
+      `<li><a href="${r.url}" rel="nofollow sponsored">${r.seller}</a>：${r.price.toLocaleString()}円 − ポイント${r.point.toLocaleString()} = 実質${r.effective.toLocaleString()}円（送料無料）</li>`
+    ).join("") + "</ol>" +
+    (data.amazonUrl ? `<p><a href="${data.amazonUrl}" rel="nofollow sponsored">Amazonで価格を確認する</a></p>` : "");
+  } catch { box.textContent = "検索に失敗しました。時間をおいて再度お試しください。"; }
+});
+</script>
+</body>
+</html>
