@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kuro921617.github.io/ec-price-api-test/sitemap.xml
