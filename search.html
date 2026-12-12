@@ -9,7 +9,7 @@ h1{font-size:1.4rem}
 input{font-size:1rem;padding:8px;width:min(70%,560px)}
 button{font-size:1rem;padding:8px 16px}
 .note{color:#555;font-size:.9rem}
-table{border-collapse:collapse;width:100%;table-layout:fixed;margin-top:12px;font-size:.95rem}
+table{min-width:980px;border-collapse:collapse;width:100%;table-layout:fixed;margin-top:12px;font-size:.95rem}
 th,td{border:1px solid #ccc;padding:8px;vertical-align:top;word-break:break-word}
 th{background:#f2f2f2;white-space:nowrap}
 .num{text-align:right;white-space:nowrap}
@@ -93,7 +93,7 @@ function renderResult() {
       .filter(({ row, tags }) => row.price >= minP && row.price <= maxP && (!cheapestOnly || tags.length))
       .sort((a, b) => a.row.effective - b.row.effective);
     document.getElementById("priceCount").textContent = `（${display.length}件 / 全${merged.size}件）`;
-    const table = `<h2>Yahoo!ショッピング</h2><table>
+    const table = `<h2>Yahoo!ショッピング</h2><div style="overflow-x:auto"><table>
       <colgroup><col style="width:88px"><col><col style="width:150px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col style="width:150px"></colgroup>
       <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料別</th><th>おすすめ購入日</th></tr>` +
       display.map(({ row: r, tags }) => {
@@ -109,7 +109,7 @@ function renderResult() {
         <td class="num"><strong>${r.effective.toLocaleString()}円</strong></td>
         <td style="white-space:nowrap">${r.shippingFree ? "" : '<span style="color:#c00;font-weight:bold">送料別</span>'}</td>
         <td class="num">${c ? `${fmtDate(c.nextDate)}${c.isToday ? "（今日）" : `（あと${c.waitDays}日）`}<span class="sub">実質 <strong>${(r.effective - s).toLocaleString()}円</strong></span><span class="sub">さらに最大${s.toLocaleString()}pt</span>` : "-"}</td></tr>`;
-      }).join("") + "</table>";
+      }).join("") + "</table></div>";
     const campaign = c ? `<p><strong>購入タイミング:</strong> ${c.isToday
       ? `今日（${fmtDate(c.nextDate)}）はYahoo! ${c.name}です。エントリーしてPayPay系決済で買うと、さらに最大${c.saving.toLocaleString()}pt分お得になり、実質は約${c.effectiveOnDay.toLocaleString()}円です。`
       : `${fmtDate(c.nextDate)}（あと${c.waitDays}日）のYahoo! ${c.name}にエントリーしてPayPay系決済で買うと、さらに最大${c.saving.toLocaleString()}pt分お得になり、実質は約${c.effectiveOnDay.toLocaleString()}円です。価格変動・在庫切れのリスクと比べてご判断ください。`}
