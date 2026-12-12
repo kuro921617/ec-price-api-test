@@ -28,6 +28,11 @@ strong{font-size:1.05em}
 <p>型番、JANコード、商品名のいずれかで検索できます。同一商品を売る店舗を集め、販売価格からポイント還元を差し引いた実質負担額の安い順に表示します。</p>
 <form id="f"><input id="q" placeholder="例: SV18 FF HE / 5025155139349 / ダイソン V12" required>
 <button type="submit">検索</button></form>
+<p>価格帯（本体価格）：
+<input type="number" id="minPrice" placeholder="下限" style="width:110px"> 円 〜
+<input type="number" id="maxPrice" placeholder="上限" style="width:110px"> 円
+<button type="button" id="clearPrice">クリア</button>
+<span id="priceCount"></span></p>
 <div id="result"></div>
 <p class="note">注意事項：送料の金額は当サイトでは確認できません。送料無料と表示された店舗以外は、実質価格に送料が含まれていません。購入前にリンク先で送料をご確認ください。ポイント還元とキャンペーンの上乗せは見込みであり、条件により変わります。店舗ごとのクーポンは当サイトでは確認できないため、実質価格に含まれていません。クーポンの有無はリンク先でご確認ください。</p>
 <p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。価格・ポイントは検索時点の情報で変動します。</p>
@@ -43,6 +48,16 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     const res = await fetch(API_BASE + "/search?q=" + encodeURIComponent(q));
     const data = await res.json();
     if (!data.rows || !data.rows.length) { box.textContent = "該当する商品が見つかりませんでした。"; return; }
+    window._data = data;
+    renderResult();
+  } catch (e) {
+    box.textContent = "検索に失敗しました。時間をおいて再度お試しください。";
+  }
+});
+function renderResult() {
+  const data = window._data;
+  const box = document.getElementById("result");
+  if (!data) return;
     const c = data.campaign;
     const p = data.patterns || {};
     const merged = new Map();
@@ -56,9 +71,12 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     addTag(p.paidPoint, "送料別｜ポイント還元込最安");
     addTag(p.paidNoPoint, "送料別｜ポイント還元含まず最安");
     for (const r of data.rows) if (!merged.has(r.url)) merged.set(r.url, { row: r, tags: [] });
+    const minP = Number(document.getElementById("minPrice").value) || 0;
+    const maxP = Number(document.getElementById("maxPrice").value) || Infinity;
     const display = [...merged.values()]
-      .sort((a, b) => (b.row.shippingFree - a.row.shippingFree) || (a.row.effective - b.row.effective))
-      .slice(0, 10);
+      .filter(({ row }) => row.price >= minP && row.price <= maxP)
+      .sort((a, b) => a.row.effective - b.row.effective);
+    document.getElementById("priceCount").textContent = `（${display.length}件 / 全${merged.size}件）`;
     const table = `<h2>Yahoo!ショッピング</h2><table>
       <colgroup><col style="width:88px"><col><col style="width:150px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col style="width:150px"></colgroup>
       <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料</th><th>おすすめ購入日</th></tr>` +
@@ -83,7 +101,13 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     box.innerHTML = table +
       (data.amazonUrl ? `<p><a href="${data.amazonUrl}" rel="nofollow sponsored">Amazonで価格を確認する</a></p>` : "") +
       campaign;
-  } catch { box.textContent = "検索に失敗しました。時間をおいて再度お試しください。"; }
+}
+document.getElementById("minPrice").addEventListener("input", renderResult);
+document.getElementById("maxPrice").addEventListener("input", renderResult);
+document.getElementById("clearPrice").addEventListener("click", () => {
+  document.getElementById("minPrice").value = "";
+  document.getElementById("maxPrice").value = "";
+  renderResult();
 });
 </script>
 </body>
