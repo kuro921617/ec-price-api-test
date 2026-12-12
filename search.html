@@ -33,6 +33,8 @@ strong{font-size:1.05em}
 <input type="number" id="maxPrice" placeholder="上限" style="width:110px"> 円
 <button type="button" id="clearPrice">クリア</button>
 <span id="priceCount"></span></p>
+<p>下限 <input type="range" id="minRange" style="width:220px">
+上限 <input type="range" id="maxRange" style="width:220px"></p>
 <div id="result"></div>
 <p class="note">注意事項：送料の金額は当サイトでは確認できません。送料無料と表示された店舗以外は、実質価格に送料が含まれていません。購入前にリンク先で送料をご確認ください。ポイント還元とキャンペーンの上乗せは見込みであり、条件により変わります。店舗ごとのクーポンは当サイトでは確認できないため、実質価格に含まれていません。クーポンの有無はリンク先でご確認ください。</p>
 <p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。価格・ポイントは検索時点の情報で変動します。</p>
@@ -49,6 +51,16 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     const data = await res.json();
     if (!data.rows || !data.rows.length) { box.textContent = "該当する商品が見つかりませんでした。"; return; }
     window._data = data;
+    const prices = data.rows.map(r => r.price);
+    const lo = Math.min(...prices), hi = Math.max(...prices);
+    for (const id of ["minRange", "maxRange"]) {
+      const el = document.getElementById(id);
+      el.min = lo; el.max = hi; el.step = Math.max(10, Math.round((hi - lo) / 200));
+    }
+    document.getElementById("minRange").value = lo;
+    document.getElementById("maxRange").value = hi;
+    document.getElementById("minPrice").value = "";
+    document.getElementById("maxPrice").value = "";
     renderResult();
   } catch (e) {
     box.textContent = "検索に失敗しました。時間をおいて再度お試しください。";
@@ -102,11 +114,27 @@ function renderResult() {
       (data.amazonUrl ? `<p><a href="${data.amazonUrl}" rel="nofollow sponsored">Amazonで価格を確認する</a></p>` : "") +
       campaign;
 }
-document.getElementById("minPrice").addEventListener("input", renderResult);
-document.getElementById("maxPrice").addEventListener("input", renderResult);
+document.getElementById("minPrice").addEventListener("input", (e) => {
+  if (e.target.value) document.getElementById("minRange").value = e.target.value;
+  renderResult();
+});
+document.getElementById("maxPrice").addEventListener("input", (e) => {
+  if (e.target.value) document.getElementById("maxRange").value = e.target.value;
+  renderResult();
+});
+document.getElementById("minRange").addEventListener("input", (e) => {
+  document.getElementById("minPrice").value = e.target.value;
+  renderResult();
+});
+document.getElementById("maxRange").addEventListener("input", (e) => {
+  document.getElementById("maxPrice").value = e.target.value;
+  renderResult();
+});
 document.getElementById("clearPrice").addEventListener("click", () => {
   document.getElementById("minPrice").value = "";
   document.getElementById("maxPrice").value = "";
+  const mr = document.getElementById("minRange"), xr = document.getElementById("maxRange");
+  mr.value = mr.min; xr.value = xr.max;
   renderResult();
 });
 </script>
