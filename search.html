@@ -55,10 +55,14 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     addTag(p.freeNoPoint, "ポイント還元含まず最安");
     addTag(p.paidPoint, "送料別｜ポイント還元込最安");
     addTag(p.paidNoPoint, "送料別｜ポイント還元含まず最安");
+    for (const r of data.rows) if (!merged.has(r.url)) merged.set(r.url, { row: r, tags: [] });
+    const display = [...merged.values()]
+      .sort((a, b) => (b.row.shippingFree - a.row.shippingFree) || (a.row.effective - b.row.effective))
+      .slice(0, 10);
     const table = `<h2>Yahoo!ショッピング</h2><table>
       <colgroup><col style="width:88px"><col><col style="width:150px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col style="width:150px"></colgroup>
       <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料</th><th>おすすめ購入日</th></tr>` +
-      [...merged.values()].map(({ row: r, tags }) => {
+      display.map(({ row: r, tags }) => {
         const s = c ? Math.min(Math.floor(Math.floor(r.price / 1.1) * 0.04), 2000) : 0;
         const chips = tags
           .map(t => `<span class="tag${t.startsWith("送料別") ? " red" : ""}">${t}</span>`).join("");
