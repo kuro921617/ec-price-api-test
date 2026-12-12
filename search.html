@@ -74,25 +74,39 @@ function renderResult() {
   const box = document.getElementById("result");
   if (!data) return;
     const c = data.campaign;
-    const p = data.patterns || {};
+    const minP = Number(document.getElementById("minPrice").value) || 0;
+    const maxP = Number(document.getElementById("maxPrice").value) || Infinity;
+    const cheapestOnly = document.getElementById("cheapestOnly").checked;
+    // 最安タグは価格帯で絞り込んだ後の範囲で付け直す。
+    // 絞り込み前の最安（アクセサリ等）にタグが残ると、表示中の最安にタグが付かず、
+    // 「最安だけ表示」と併用したときに0件になるため。
+    const inRange = data.rows.filter(r => r.price >= minP && r.price <= maxP);
+    const pick = (list, key) => list.length ? list.reduce((a, b) => (b[key] < a[key] ? b : a)) : null;
+    const free = inRange.filter(r => r.shippingFree);
+    const paid = inRange.filter(r => !r.shippingFree);
+    const freePoint = pick(free, "effective");
+    const freeNoPoint = pick(free, "price");
+    const paidPoint = pick(paid, "effective");
+    const paidNoPoint = pick(paid, "price");
     const merged = new Map();
     const addTag = (r, tag) => {
       if (!r) return;
       if (!merged.has(r.url)) merged.set(r.url, { row: r, tags: [] });
       merged.get(r.url).tags.push(tag);
     };
-    addTag(p.freePoint, "ポイント還元込最安");
-    addTag(p.freeNoPoint, "ポイント還元含まず最安");
-    addTag(p.paidPoint, "送料別｜ポイント還元込最安");
-    addTag(p.paidNoPoint, "送料別｜ポイント還元含まず最安");
-    for (const r of data.rows) if (!merged.has(r.url)) merged.set(r.url, { row: r, tags: [] });
-    const minP = Number(document.getElementById("minPrice").value) || 0;
-    const maxP = Number(document.getElementById("maxPrice").value) || Infinity;
-    const cheapestOnly = document.getElementById("cheapestOnly").checked;
+    addTag(freePoint, "ポイント還元込最安");
+    addTag(freeNoPoint, "ポイント還元含まず最安");
+    if (paidPoint && (!freePoint || paidPoint.effective < freePoint.effective)) addTag(paidPoint, "送料別｜ポイント還元込最安");
+    if (paidNoPoint && (!freeNoPoint || paidNoPoint.price < freeNoPoint.price)) addTag(paidNoPoint, "送料別｜ポイント還元含まず最安");
+    for (const r of inRange) if (!merged.has(r.url)) merged.set(r.url, { row: r, tags: [] });
     const display = [...merged.values()]
-      .filter(({ row, tags }) => row.price >= minP && row.price <= maxP && (!cheapestOnly || tags.length))
+      .filter(({ tags }) => !cheapestOnly || tags.length)
       .sort((a, b) => a.row.effective - b.row.effective);
-    document.getElementById("priceCount").textContent = `（${display.length}件 / 全${merged.size}件）`;
+    document.getElementById("priceCount").textContent = `（${display.length}件 / 全${data.rows.length}件）`;
+    // 購入タイミングの金額も、絞り込み後の最安を基準に計算し直す。
+    const campaignBase = freePoint || paidPoint;
+    const campaignSaving = c && campaignBase ? Math.min(Math.floor(Math.floor(campaignBase.price / 1.1) * 0.04), 2000) : 0;
+    const campaignEffective = campaignBase ? campaignBase.effective - campaignSaving : 0;
     const table = `<h2>Yahoo!ショッピング</h2><div style="overflow-x:auto"><table>
       <colgroup><col style="width:88px"><col><col style="width:150px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col style="width:150px"></colgroup>
       <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料別</th><th>おすすめ購入日</th></tr>` +
@@ -110,9 +124,9 @@ function renderResult() {
         <td style="white-space:nowrap">${r.shippingFree ? "" : '<span style="color:#c00;font-weight:bold">送料別</span>'}</td>
         <td class="num">${c ? `${fmtDate(c.nextDate)}${c.isToday ? "（今日）" : `（あと${c.waitDays}日）`}<span class="sub">実質 <strong>${(r.effective - s).toLocaleString()}円</strong></span><span class="sub">さらに最大${s.toLocaleString()}pt</span>` : "-"}</td></tr>`;
       }).join("") + "</table></div>";
-    const campaign = c ? `<p><strong>購入タイミング:</strong> ${c.isToday
-      ? `今日（${fmtDate(c.nextDate)}）はYahoo! ${c.name}です。エントリーしてPayPay系決済で買うと、さらに最大${c.saving.toLocaleString()}pt分お得になり、実質は約${c.effectiveOnDay.toLocaleString()}円です。`
-      : `${fmtDate(c.nextDate)}（あと${c.waitDays}日）のYahoo! ${c.name}にエントリーしてPayPay系決済で買うと、さらに最大${c.saving.toLocaleString()}pt分お得になり、実質は約${c.effectiveOnDay.toLocaleString()}円です。価格変動・在庫切れのリスクと比べてご判断ください。`}
+    const campaign = c && campaignBase ? `<p><strong>購入タイミング:</strong> ${c.isToday
+      ? `今日（${fmtDate(c.nextDate)}）はYahoo! ${c.name}です。エントリーしてPayPay系決済で買うと、さらに最大${campaignSaving.toLocaleString()}pt分お得になり、実質は約${campaignEffective.toLocaleString()}円です。`
+      : `${fmtDate(c.nextDate)}（あと${c.waitDays}日）のYahoo! ${c.name}にエントリーしてPayPay系決済で買うと、さらに最大${campaignSaving.toLocaleString()}pt分お得になり、実質は約${campaignEffective.toLocaleString()}円です。価格変動・在庫切れのリスクと比べてご判断ください。`}
       <a href="${c.sourceUrl}">キャンペーン詳細</a></p>` : "";
     box.innerHTML = table +
       (data.amazonUrl ? `<p><a href="${data.amazonUrl}" rel="nofollow sponsored">Amazonで価格を確認する</a></p>` : "") +
