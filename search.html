@@ -34,7 +34,8 @@ strong{font-size:1.05em}
 <input type="number" id="minPrice" placeholder="下限" style="width:110px"> 円 〜
 <input type="number" id="maxPrice" placeholder="上限" style="width:110px"> 円
 <button type="button" id="clearPrice">クリア</button>
-<span id="priceCount"></span></p>
+<span id="priceCount"></span>
+<label><input type="checkbox" id="cheapestOnly"> 最安だけ表示</label></p>
 <p>下限 <input type="range" id="minRange" style="width:220px">
 上限 <input type="range" id="maxRange" style="width:220px"></p>
 <div id="result"></div>
@@ -87,8 +88,9 @@ function renderResult() {
     for (const r of data.rows) if (!merged.has(r.url)) merged.set(r.url, { row: r, tags: [] });
     const minP = Number(document.getElementById("minPrice").value) || 0;
     const maxP = Number(document.getElementById("maxPrice").value) || Infinity;
+    const cheapestOnly = document.getElementById("cheapestOnly").checked;
     const display = [...merged.values()]
-      .filter(({ row }) => row.price >= minP && row.price <= maxP)
+      .filter(({ row, tags }) => row.price >= minP && row.price <= maxP && (!cheapestOnly || tags.length))
       .sort((a, b) => a.row.effective - b.row.effective);
     document.getElementById("priceCount").textContent = `（${display.length}件 / 全${merged.size}件）`;
     const table = `<h2>Yahoo!ショッピング</h2><table>
@@ -116,6 +118,7 @@ function renderResult() {
       (data.amazonUrl ? `<p><a href="${data.amazonUrl}" rel="nofollow sponsored">Amazonで価格を確認する</a></p>` : "") +
       campaign;
 }
+document.getElementById("cheapestOnly").addEventListener("change", renderResult);
 document.getElementById("minPrice").addEventListener("input", (e) => {
   if (e.target.value) document.getElementById("minRange").value = e.target.value;
   renderResult();
