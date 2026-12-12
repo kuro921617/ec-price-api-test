@@ -16,6 +16,7 @@ th{background:#f2f2f2;white-space:nowrap}
 .sub{display:block;color:#555;font-size:.85em;white-space:nowrap}
 .name a{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .seller a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag.red{color:#c00;border-color:#c00;font-weight:bold;background:#fff0f0}
 .tag{display:inline-block;border:1px solid #888;border-radius:999px;padding:1px 8px;margin:2px 2px 0 0;font-size:.8em;white-space:nowrap;background:#f7f7f7}
 img{width:72px;height:72px;object-fit:contain;display:block}
 strong{font-size:1.05em}
@@ -52,15 +53,15 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     };
     addTag(p.freePoint, "ポイント還元込最安");
     addTag(p.freeNoPoint, "ポイント還元含まず最安");
-    addTag(p.paidPoint, "ポイント還元込最安");
-    addTag(p.paidNoPoint, "ポイント還元含まず最安");
+    addTag(p.paidPoint, "送料別｜ポイント還元込最安");
+    addTag(p.paidNoPoint, "送料別｜ポイント還元含まず最安");
     const table = `<h2>Yahoo!ショッピング</h2><table>
       <colgroup><col style="width:88px"><col><col style="width:150px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col style="width:150px"></colgroup>
       <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料</th><th>おすすめ購入日</th></tr>` +
       [...merged.values()].map(({ row: r, tags }) => {
         const s = c ? Math.min(Math.floor(Math.floor(r.price / 1.1) * 0.04), 2000) : 0;
-        const chips = [r.shippingFree ? "送料無料" : "+送料", ...tags]
-          .map(t => `<span class="tag">${t}</span>`).join("");
+        const chips = tags
+          .map(t => `<span class="tag${t.startsWith("送料別") ? " red" : ""}">${t}</span>`).join("");
         return `<tr>
         <td>${r.image ? `<a href="${r.url}" rel="nofollow sponsored"><img src="${r.image}" alt="" loading="lazy"></a>` : ""}</td>
         <td class="name"><a href="${r.url}" rel="nofollow sponsored" title="${(r.name || "").replace(/"/g, "&quot;")}">${r.name || ""}</a><div>${chips}</div></td>
@@ -68,7 +69,7 @@ document.getElementById("f").addEventListener("submit", async (e) => {
         <td class="num">${r.price.toLocaleString()}円${r.premiumPrice && r.premiumPrice !== r.price ? `<span class="sub">プレミアム ${r.premiumPrice.toLocaleString()}円</span>` : ""}${r.discountedPrice ? `<span class="sub">割引 ${r.discountedPrice.toLocaleString()}円</span>` : ""}</td>
         <td class="num">${r.point.toLocaleString()}pt${r.pointTimes ? `<span class="sub">${r.pointTimes}倍</span>` : ""}${r.premiumPoint && r.premiumPoint !== r.point ? `<span class="sub">プレミアム ${r.premiumPoint.toLocaleString()}pt</span>` : ""}</td>
         <td class="num"><strong>${r.effective.toLocaleString()}円</strong></td>
-        <td style="white-space:nowrap">${r.shippingFree ? "送料無料" : "+送料"}</td>
+        <td style="white-space:nowrap">${r.shippingFree ? "" : '<span style="color:#c00;font-weight:bold">送料別</span>'}</td>
         <td class="num">${c ? `${fmtDate(c.nextDate)}${c.isToday ? "（今日）" : `（あと${c.waitDays}日）`}<span class="sub">実質 <strong>${(r.effective - s).toLocaleString()}円</strong></span><span class="sub">さらに最大${s.toLocaleString()}pt</span>` : "-"}</td></tr>`;
       }).join("") + "</table>";
     const campaign = c ? `<p><strong>購入タイミング:</strong> ${c.isToday
