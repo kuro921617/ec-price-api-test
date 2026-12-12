@@ -91,7 +91,7 @@ function renderResult() {
     document.getElementById("priceCount").textContent = `（${display.length}件 / 全${merged.size}件）`;
     const table = `<h2>Yahoo!ショッピング</h2><table>
       <colgroup><col style="width:88px"><col><col style="width:150px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col style="width:150px"></colgroup>
-      <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料</th><th>おすすめ購入日</th></tr>` +
+      <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料別</th><th>おすすめ購入日</th></tr>` +
       display.map(({ row: r, tags }) => {
         const s = c ? Math.min(Math.floor(Math.floor(r.price / 1.1) * 0.04), 2000) : 0;
         const chips = tags
