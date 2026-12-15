@@ -24,12 +24,16 @@ img{width:72px;height:72px;object-fit:contain;display:block}
 strong{font-size:1.05em}
 @media (max-width:700px){table{font-size:.85rem}img{width:48px;height:48px}}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
 <h1>商品検索</h1>
 <p>型番、JANコード、商品名のいずれかで検索できます。同一商品を売る店舗を集め、販売価格からポイント還元を差し引いた実質負担額の安い順に表示します。</p>
 <form id="f"><input id="q" placeholder="例: SV18 FF HE / 5025155139349 / ダイソン V12" required>
 <button type="submit">検索</button></form>
+<p><button id="watchBtn" type="button">この商品がお得になったら通知する</button> <span id="watchMsg"></span></p>
 <p>価格帯（本体価格）：
 <input type="number" id="minPrice" placeholder="下限" style="width:110px"> 円 〜
 <input type="number" id="maxPrice" placeholder="上限" style="width:110px"> 円
@@ -157,5 +161,50 @@ document.getElementById("clearPrice").addEventListener("click", () => {
   renderResult();
 });
 </script>
+<script>
+const VAPID_PUBLIC = "BJPYlL4j8XMC-mHVS0qteKROIM3l0Aqck_SWaeoOeIO-sqnxzB7kToJyq9gPJZzNzKtcpSxYm2ACBKuQFZPDzoQ";
+function urlB64ToUint8(base64) {
+  const padding = '='.repeat((4 - base64.length % 4) % 4);
+  const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+async function saveWatchId(id) {
+  return new Promise(res => {
+    const req = indexedDB.open('watch', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onsuccess = () => { const tx = req.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(id, 'id'); tx.oncomplete = () => res(); };
+    req.onerror = () => res();
+  });
+}
+document.getElementById('watchBtn').addEventListener('click', async () => {
+  const msg = document.getElementById('watchMsg');
+  const q = document.getElementById('q').value.trim();
+  if (!q) { msg.textContent = '先に商品を検索してください。'; return; }
+  const isIOS = /iPhone|iPad/.test(navigator.userAgent);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (isIOS && !standalone) {
+    msg.textContent = 'iPhone・iPadでは、共有ボタン→「ホーム画面に追加」して、そのアイコンから開くと通知を設定できます。';
+    return;
+  }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { msg.textContent = 'このブラウザは通知に対応していません。'; return; }
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { msg.textContent = '通知が許可されませんでした。'; return; }
+    const reg = await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC) });
+    const r = await fetch('https://ec-price-search.blacksugar0331.workers.dev/watch', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ subscription: sub.toJSON(), query: q, name: q })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || r.status);
+    await saveWatchId(data.id);
+    msg.textContent = '通知を設定しました。お得なタイミングになったらお知らせします。';
+  } catch (e) { msg.textContent = '設定に失敗しました: ' + e.message; }
+});
+</script>
 </body>
+
 </html>
