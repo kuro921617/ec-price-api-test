@@ -7,12 +7,213 @@
 <meta property="og:description" content="ポイント還元込みの実質負担額で店舗を比較し、お得な購入タイミングも提案します。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://kuro921617.github.io/ec-price-api-test/">
-<style>body{font-family:"BIZ UDGothic","Hiragino Sans",sans-serif;max-width:760px;margin:0 auto;padding:16px;line-height:1.7;color:#222}h1{font-size:1.5rem}h2{font-size:1.1rem;border-bottom:2px solid #06c;padding-bottom:4px}li{margin:6px 0}.note{color:#555;font-size:.9rem}.cta{display:inline-block;background:#06c;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold}</style>
+<style>body{font-family:"BIZ UDGothic","Hiragino Sans",sans-serif;max-width:1100px;margin:0 auto;padding:16px;line-height:1.7;color:#222}h1{font-size:1.5rem}h2{font-size:1.1rem;border-bottom:2px solid #06c;padding-bottom:4px}li{margin:6px 0}.note{color:#555;font-size:.9rem}.cta{display:inline-block;background:#06c;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold}
+body{font-family:"BIZ UDGothic","Hiragino Sans",sans-serif;max-width:1100px;margin:0 auto;padding:16px;line-height:1.6;color:#222}
+h1{font-size:1.4rem}
+input{font-size:1rem;padding:8px;width:min(70%,560px)}
+button{font-size:1rem;padding:8px 16px}
+.note{color:#555;font-size:.9rem}
+table{min-width:980px;border-collapse:collapse;width:100%;table-layout:fixed;margin-top:12px;font-size:.95rem}
+th,td{border:1px solid #ccc;padding:8px;vertical-align:top;word-break:break-word}
+th{background:#f2f2f2;white-space:nowrap}
+.num{text-align:right;white-space:nowrap}
+.sub{display:block;color:#555;font-size:.85em;white-space:nowrap}
+.name a{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.seller a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tag.blue{color:#fff;border-color:#06c;background:#06c;font-weight:bold}
+.tag.green{color:#fff;border-color:#0a7d33;background:#0a7d33;font-weight:bold}
+.tag.red{color:#c00;border-color:#c00;font-weight:bold;background:#fff0f0}
+.tag{display:inline-block;border:1px solid #888;border-radius:999px;padding:1px 8px;margin:2px 2px 0 0;font-size:.8em;white-space:nowrap;background:#f7f7f7}
+img{width:72px;height:72px;object-fit:contain;display:block}
+strong{font-size:1.05em}
+@media (max-width:700px){table{font-size:.85rem}img{width:48px;height:48px}}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
 <h1>購入最適化</h1>
 <p>この商品を買うとき、どこで買えば一番得か。販売価格だけでなく、ポイント還元・送料・キャンペーンまで含めた<strong>実質負担額</strong>で店舗を比較します。</p>
-<p><a class="cta" href="search.html">型番・JANコード・商品名で検索する</a></p>
+<form id="f"><input id="q" placeholder="例: SV18 FF HE / 5025155139349 / ダイソン V12" required>
+<button type="submit">検索</button></form>
+<p><button id="watchBtn" type="button">この商品がお得になったら通知する</button> <span id="watchMsg"></span></p>
+<p>価格帯（本体価格）：
+<input type="number" id="minPrice" placeholder="下限" style="width:110px"> 円 〜
+<input type="number" id="maxPrice" placeholder="上限" style="width:110px"> 円
+<button type="button" id="clearPrice">クリア</button>
+<span id="priceCount"></span>
+<label><input type="checkbox" id="cheapestOnly"> 最安だけ表示</label></p>
+<p>下限 <input type="range" id="minRange" style="width:220px">
+上限 <input type="range" id="maxRange" style="width:220px"></p>
+<div id="result"></div>
+<p class="note">注意事項：送料の金額は当サイトでは確認できません。送料無料と表示された店舗以外は、実質価格に送料が含まれていません。購入前にリンク先で送料をご確認ください。ポイント還元とキャンペーンの上乗せは見込みであり、条件により変わります。店舗ごとのクーポンは当サイトでは確認できないため、実質価格に含まれていません。クーポンの有無はリンク先でご確認ください。</p>
+<p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。価格・ポイントは検索時点の情報で変動します。</p>
+<script>
+const API_BASE = "https://ec-price-search.blacksugar0331.workers.dev";
+const fmtDate = (iso) => { const [y, m, d] = iso.split("-"); return `${Number(m)}/${Number(d)}`; };
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const q = document.getElementById("q").value.trim();
+  const box = document.getElementById("result");
+  box.textContent = "検索中…";
+  try {
+    const res = await fetch(API_BASE + "/search?q=" + encodeURIComponent(q));
+    const data = await res.json();
+    if (!data.rows || !data.rows.length) { box.textContent = "該当する商品が見つかりませんでした。"; return; }
+    window._data = data;
+    const prices = data.rows.map(r => r.price);
+    const lo = Math.min(...prices), hi = Math.max(...prices);
+    for (const id of ["minRange", "maxRange"]) {
+      const el = document.getElementById(id);
+      el.min = lo; el.max = hi; el.step = Math.max(10, Math.round((hi - lo) / 200));
+    }
+    document.getElementById("minRange").value = lo;
+    document.getElementById("maxRange").value = hi;
+    document.getElementById("minPrice").value = "";
+    document.getElementById("maxPrice").value = "";
+    renderResult();
+  } catch (e) {
+    box.textContent = "検索に失敗しました。時間をおいて再度お試しください。";
+  }
+});
+function renderResult() {
+  const data = window._data;
+  const box = document.getElementById("result");
+  if (!data) return;
+    const c = data.campaign;
+    const minP = Number(document.getElementById("minPrice").value) || 0;
+    const maxP = Number(document.getElementById("maxPrice").value) || Infinity;
+    const cheapestOnly = document.getElementById("cheapestOnly").checked;
+    // 最安タグは価格帯で絞り込んだ後の範囲で付け直す。
+    // 絞り込み前の最安（アクセサリ等）にタグが残ると、表示中の最安にタグが付かず、
+    // 「最安だけ表示」と併用したときに0件になるため。
+    const inRange = data.rows.filter(r => r.price >= minP && r.price <= maxP);
+    const pick = (list, key) => list.length ? list.reduce((a, b) => (b[key] < a[key] ? b : a)) : null;
+    const free = inRange.filter(r => r.shippingFree);
+    const paid = inRange.filter(r => !r.shippingFree);
+    const freePoint = pick(free, "effective");
+    const freeNoPoint = pick(free, "price");
+    const paidPoint = pick(paid, "effective");
+    const paidNoPoint = pick(paid, "price");
+    const merged = new Map();
+    const addTag = (r, tag) => {
+      if (!r) return;
+      if (!merged.has(r.url)) merged.set(r.url, { row: r, tags: [] });
+      merged.get(r.url).tags.push(tag);
+    };
+    addTag(freePoint, "ポイント還元込最安");
+    addTag(freeNoPoint, "ポイント還元含まず最安");
+    if (paidPoint && (!freePoint || paidPoint.effective < freePoint.effective)) addTag(paidPoint, "送料別｜ポイント還元込最安");
+    if (paidNoPoint && (!freeNoPoint || paidNoPoint.price < freeNoPoint.price)) addTag(paidNoPoint, "送料別｜ポイント還元含まず最安");
+    for (const r of inRange) if (!merged.has(r.url)) merged.set(r.url, { row: r, tags: [] });
+    const display = [...merged.values()]
+      .filter(({ tags }) => !cheapestOnly || tags.length)
+      .sort((a, b) => a.row.effective - b.row.effective);
+    document.getElementById("priceCount").textContent = `（${display.length}件 / 全${data.rows.length}件）`;
+    // 購入タイミングの金額も、絞り込み後の最安を基準に計算し直す。
+    const campaignBase = freePoint || paidPoint;
+    const campaignSaving = c && campaignBase ? Math.min(Math.floor(Math.floor(campaignBase.price / 1.1) * 0.04), 2000) : 0;
+    const campaignEffective = campaignBase ? campaignBase.effective - campaignSaving : 0;
+    const table = `<h2>Yahoo!ショッピング</h2><div style="overflow-x:auto"><table>
+      <colgroup><col style="width:88px"><col><col style="width:150px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col style="width:150px"></colgroup>
+      <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料別</th><th>おすすめ購入日</th></tr>` +
+      display.map(({ row: r, tags }) => {
+        const s = c ? Math.min(Math.floor(Math.floor(r.price / 1.1) * 0.04), 2000) : 0;
+        const chips = tags
+          .map(t => `<span class="tag${t.startsWith("送料別") ? " red" : t.includes("還元込") ? " blue" : t.includes("含まず") ? " green" : ""}">${t}</span>`).join("");
+        return `<tr>
+        <td>${r.image ? `<a href="${r.url}" rel="nofollow sponsored"><img src="${r.image}" alt="" loading="lazy"></a>` : ""}</td>
+        <td class="name"><a href="${r.url}" rel="nofollow sponsored" title="${(r.name || "").replace(/"/g, "&quot;")}">${r.name || ""}</a><div>${chips}</div></td>
+        <td class="seller"><a href="${r.url}" rel="nofollow sponsored">${r.seller}</a></td>
+        <td class="num">${r.price.toLocaleString()}円${r.premiumPrice && r.premiumPrice !== r.price ? `<span class="sub">プレミアム ${r.premiumPrice.toLocaleString()}円</span>` : ""}${r.discountedPrice ? `<span class="sub">割引 ${r.discountedPrice.toLocaleString()}円</span>` : ""}</td>
+        <td class="num">${r.point.toLocaleString()}pt${r.pointTimes ? `<span class="sub">${r.pointTimes}倍</span>` : ""}${r.premiumPoint && r.premiumPoint !== r.point ? `<span class="sub">プレミアム ${r.premiumPoint.toLocaleString()}pt</span>` : ""}</td>
+        <td class="num"><strong>${r.effective.toLocaleString()}円</strong></td>
+        <td style="white-space:nowrap">${r.shippingFree ? "" : '<span style="color:#c00;font-weight:bold">送料別</span>'}</td>
+        <td class="num">${c ? `${fmtDate(c.nextDate)}${c.isToday ? "（今日）" : `（あと${c.waitDays}日）`}<span class="sub">実質 <strong>${(r.effective - s).toLocaleString()}円</strong></span><span class="sub">さらに最大${s.toLocaleString()}pt</span>` : "-"}</td></tr>`;
+      }).join("") + "</table></div>";
+    const campaign = c && campaignBase ? `<p><strong>購入タイミング:</strong> ${c.isToday
+      ? `今日（${fmtDate(c.nextDate)}）はYahoo! ${c.name}です。エントリーしてPayPay系決済で買うと、さらに最大${campaignSaving.toLocaleString()}pt分お得になり、実質は約${campaignEffective.toLocaleString()}円です。`
+      : `${fmtDate(c.nextDate)}（あと${c.waitDays}日）のYahoo! ${c.name}にエントリーしてPayPay系決済で買うと、さらに最大${campaignSaving.toLocaleString()}pt分お得になり、実質は約${campaignEffective.toLocaleString()}円です。価格変動・在庫切れのリスクと比べてご判断ください。`}
+      <a href="${c.sourceUrl}">キャンペーン詳細</a></p>` : "";
+    box.innerHTML = table +
+      (data.amazonUrl ? `<p><a href="${data.amazonUrl}" rel="nofollow sponsored">Amazonで価格を確認する</a></p>` : "") +
+      campaign;
+}
+document.getElementById("cheapestOnly").addEventListener("change", renderResult);
+document.getElementById("minPrice").addEventListener("input", (e) => {
+  if (e.target.value) document.getElementById("minRange").value = e.target.value;
+  renderResult();
+});
+document.getElementById("maxPrice").addEventListener("input", (e) => {
+  if (e.target.value) document.getElementById("maxRange").value = e.target.value;
+  renderResult();
+});
+document.getElementById("minRange").addEventListener("input", (e) => {
+  document.getElementById("minPrice").value = e.target.value;
+  renderResult();
+});
+document.getElementById("maxRange").addEventListener("input", (e) => {
+  document.getElementById("maxPrice").value = e.target.value;
+  renderResult();
+});
+document.getElementById("clearPrice").addEventListener("click", () => {
+  document.getElementById("minPrice").value = "";
+  document.getElementById("maxPrice").value = "";
+  const mr = document.getElementById("minRange"), xr = document.getElementById("maxRange");
+  mr.value = mr.min; xr.value = xr.max;
+  renderResult();
+});
+</script>
+<script>
+const VAPID_PUBLIC = "BJPYlL4j8XMC-mHVS0qteKROIM3l0Aqck_SWaeoOeIO-sqnxzB7kToJyq9gPJZzNzKtcpSxYm2ACBKuQFZPDzoQ";
+function urlB64ToUint8(base64) {
+  const padding = '='.repeat((4 - base64.length % 4) % 4);
+  const raw = atob((base64 + padding).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, c => c.charCodeAt(0));
+}
+async function saveWatchId(id) {
+  return new Promise(res => {
+    const req = indexedDB.open('watch', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onsuccess = () => { const tx = req.result.transaction('kv', 'readwrite'); tx.objectStore('kv').put(id, 'id'); tx.oncomplete = () => res(); };
+    req.onerror = () => res();
+  });
+}
+document.getElementById('watchBtn').addEventListener('click', async () => {
+  const msg = document.getElementById('watchMsg');
+  const q = document.getElementById('q').value.trim();
+  if (!q) { msg.textContent = '先に商品を検索してください。'; return; }
+  const isIOS = /iPhone|iPad/.test(navigator.userAgent);
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  if (isIOS && !standalone) {
+    msg.textContent = 'iPhone・iPadでは、共有ボタン→「ホーム画面に追加」して、そのアイコンから開くと通知を設定できます。';
+    return;
+  }
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) { msg.textContent = 'このブラウザは通知に対応していません。'; return; }
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { msg.textContent = '通知が許可されませんでした。'; return; }
+    const reg = await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC) });
+    const r = await fetch('https://ec-price-search.blacksugar0331.workers.dev/watch', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ subscription: sub.toJSON(), query: q, name: q })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || r.status);
+    await saveWatchId(data.id);
+    msg.textContent = '通知を設定しました。お得なタイミングになったらお知らせします。';
+  } catch (e) { msg.textContent = '設定に失敗しました: ' + e.message; }
+});
+</script>
+<script>
+const _q = new URLSearchParams(location.search).get('q');
+if (_q) { document.getElementById('q').value = _q; document.getElementById('f').requestSubmit(); }
+</script>
+
 <h2>できること</h2>
 <ul>
 <li>店舗ごとの本体価格・ポイント還元・実質価格を一覧比較</li>
@@ -21,8 +222,7 @@
 <li>Yahoo! 5のつく日など、キャンペーン日の実質価格とおすすめ購入日を提案</li>
 <li>「お得になったら通知する」で、見守り中の商品が安くなるタイミングに通知</li>
 </ul>
-<h2>人気商品から比較する</h2>
-<ul><li><a href="search.html?q=%E3%83%80%E3%82%A4%E3%82%BD%E3%83%B3%20V12">ダイソン V12 の実質価格を比較する</a></li><li><a href="search.html?q=iPhone%2016%20Pro%20256GB">iPhone 16 Pro 256GB の実質価格を比較する</a></li><li><a href="search.html?q=AirPods%20Pro">AirPods Pro の実質価格を比較する</a></li><li><a href="search.html?q=%E3%82%BD%E3%83%8B%E3%83%BC%20WH-1000XM5">ソニー WH-1000XM5 の実質価格を比較する</a></li><li><a href="search.html?q=Nintendo%20Switch%20%E6%9C%89%E6%A9%9FEL">Nintendo Switch 有機EL の実質価格を比較する</a></li><li><a href="search.html?q=%E3%83%AB%E3%83%B3%E3%83%90%20j7">ルンバ j7 の実質価格を比較する</a></li><li><a href="search.html?q=%E3%83%91%E3%83%8A%E3%82%BD%E3%83%8B%E3%83%83%E3%82%AF%20%E3%83%8A%E3%83%8E%E3%82%B1%E3%82%A2">パナソニック ナノケア の実質価格を比較する</a></li><li><a href="search.html?q=%E8%B1%A1%E5%8D%B0%20%E7%82%8E%E8%88%9E%E7%82%8A%E3%81%8D">象印 炎舞炊き の実質価格を比較する</a></li><li><a href="search.html?q=%E3%82%B7%E3%83%A3%E3%83%BC%E3%83%97%20%E3%83%97%E3%83%A9%E3%82%BA%E3%83%9E%E3%82%AF%E3%83%A9%E3%82%B9%E3%82%BF%E3%83%BC">シャープ プラズマクラスター の実質価格を比較する</a></li><li><a href="search.html?q=%E3%83%90%E3%83%AB%E3%83%9F%E3%83%A5%E3%83%BC%E3%83%80%20%E3%83%88%E3%83%BC%E3%82%B9%E3%82%BF%E3%83%BC">バルミューダ トースター の実質価格を比較する</a></li></ul>
+<h2>人気商品から比較する</h2><ul><li><a href="#" onclick="document.getElementById('q').value='ダイソン V12';document.getElementById('f').requestSubmit();return false;">ダイソン V12 の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='iPhone 16 Pro 256GB';document.getElementById('f').requestSubmit();return false;">iPhone 16 Pro 256GB の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='AirPods Pro';document.getElementById('f').requestSubmit();return false;">AirPods Pro の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='ソニー WH-1000XM5';document.getElementById('f').requestSubmit();return false;">ソニー WH-1000XM5 の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='Nintendo Switch 有機EL';document.getElementById('f').requestSubmit();return false;">Nintendo Switch 有機EL の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='ルンバ j7';document.getElementById('f').requestSubmit();return false;">ルンバ j7 の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='パナソニック ナノケア';document.getElementById('f').requestSubmit();return false;">パナソニック ナノケア の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='象印 炎舞炊き';document.getElementById('f').requestSubmit();return false;">象印 炎舞炊き の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='シャープ プラズマクラスター';document.getElementById('f').requestSubmit();return false;">シャープ プラズマクラスター の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='バルミューダ トースター';document.getElementById('f').requestSubmit();return false;">バルミューダ トースター の実質価格を比較する</a></li></ul>
 <h2>順位付けの方法と前提</h2>
 <p>実質価格は「本体価格 − ポイント還元」で計算し、ポイントは1ポイント=1円で換算しています。期間限定ポイントには有効期限があるため、使い切れない場合は実質負担額が上がります。中古品・箱不良・訳あり品・アウトレット品・ふるさと納税は除外しています。送料金額と店舗クーポンは取得できないため、送料別の店舗は実質価格に送料を含みません。エアコンなど工事費が別途かかる商品は、リンク先でご確認ください。</p>
 <p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。</p>
