@@ -143,26 +143,27 @@ function campaignPlan(price) {
 }
 
 
+
 function campaignCell(r, plan) {
   const lines = [];
   if (plan.fest && r.festTarget === true && plan.fest.rate) {
-    lines.push(`<div>超PayPay祭 12/18〜20 最大 <strong>+${plan.fest.saving.toLocaleString()}pt</strong><span class="sub">+${plan.fest.rate}%・上限7,000pt・期間中合計${plan.fest.rate === 7 ? "20,000" : "5,000"}円以上・要エントリー</span></div>`);
+    lines.push(`<div>超PayPay祭 <strong>+${plan.fest.saving.toLocaleString()}pt</strong>（合計${plan.fest.rate === 7 ? "2万円" : "5,000円"}以上）</div>`);
   }
   if (r.bonusRate) {
     const cap = r.bonusRate === 9 ? 10000 : 5000;
     const saving = Math.min(Math.floor(Math.floor(r.price / 1.1) * r.bonusRate / 100), cap);
-    lines.push(`<div>ボーナスストアPlus（今日） 最大 <strong>+${saving.toLocaleString()}pt</strong><span class="sub">+${r.bonusRate}%・上限${cap.toLocaleString()}pt/日・要エントリー</span></div>`);
+    lines.push(`<div>ボーナスストアPlus今日 <strong>+${saving.toLocaleString()}pt</strong></div>`);
     if (plan.bs.isExtra && r.price >= 3000) {
-      lines.push(`<div>追加日 さらに+2% 最大 <strong>+${plan.bs.extra.toLocaleString()}pt</strong><span class="sub">優良ストアはさらに+3% 最大 +${plan.bs.excellent.toLocaleString()}pt（各上限5,000pt・1注文3,000円以上）</span></div>`);
+      lines.push(`<div>追加日 <strong>+${plan.bs.extra.toLocaleString()}pt</strong>（優良ストア +${plan.bs.excellent.toLocaleString()}pt）</div>`);
     }
   }
   if (plan.five) {
-    lines.push(`<div>5のつく日 ${plan.fmt(plan.five.date)} 最大 <strong>+${plan.five.saving.toLocaleString()}pt</strong><span class="sub">+4%・上限2,000pt・PayPay系決済・要エントリー</span></div>`);
+    lines.push(`<div>5のつく日 ${plan.fmt(plan.five.date)} <strong>+${plan.five.saving.toLocaleString()}pt</strong>（PayPay系決済）</div>`);
   }
   const candidates = [plan.five, (r.festTarget === true ? plan.fest : null)].filter(x => x && x.saving > 0)
     .sort((a, b) => b.saving - a.saving || a.wait - b.wait);
   const best = candidates[0] || plan.five;
-  const head = best ? `<div><strong>おすすめ ${plan.fmt(best.date)}${best.wait === 0 ? "（今日）" : `（あと${best.wait}日）`}・${best.name}</strong><span class="effBig">実質 ${(r.effective - best.saving).toLocaleString()}円</span></div>` : "";
+  const head = best ? `<div><strong>おすすめ ${plan.fmt(best.date)}・${best.name}</strong><span class="effBig">実質 ${(r.effective - best.saving).toLocaleString()}円</span></div>` : "";
   return head + lines.join("");
 }
 function renderResult() {
