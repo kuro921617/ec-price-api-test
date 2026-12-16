@@ -28,6 +28,7 @@ img{width:72px;height:72px;object-fit:contain;display:block}
 strong{font-size:1.05em}
 @media (max-width:700px){table{font-size:.85rem}img{width:48px;height:48px}}
 .room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:12px 0}.room-item{border:1px solid #e3e3e3;border-radius:10px;padding:10px;background:#fff}.room-item a{color:#222;text-decoration:none}.room-item img{width:100%;height:150px;object-fit:contain}.room-item .rname{font-weight:bold;line-height:1.4;margin:8px 0 4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.room-item .rprice{color:#bf0000;font-weight:bold}.room-item .rnote{color:#555;font-size:.85em;line-height:1.4}
+.dayBox{border:1px solid #d9e2ec;border-radius:8px;padding:6px 8px;margin:4px 0;background:#fbfdff}.bestBox{border-color:#f2b544;background:#fff8ea}.dayLabel{font-weight:700;color:#40556b;font-size:12px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -144,31 +145,34 @@ function campaignPlan(price) {
 
 
 
+
 function campaignCell(r, plan) {
-  const lines = [];
-  if (plan.fest && r.festTarget === true && plan.fest.rate) {
-    lines.push(`<div>超PayPay祭 <strong>+${plan.fest.saving.toLocaleString()}pt</strong>（合計${plan.fest.rate === 7 ? "2万円" : "5,000円"}以上）</div>`);
-  }
+  const taxEx = Math.floor(r.price / 1.1);
+  const pct = (rate, cap) => Math.min(Math.floor(taxEx * rate / 100), cap);
+  const boxes = [];
+  // 今日
+  const today = [];
   if (r.bonusRate) {
-    const cap = r.bonusRate === 9 ? 10000 : 5000;
-    const saving = Math.min(Math.floor(Math.floor(r.price / 1.1) * r.bonusRate / 100), cap);
-    lines.push(`<div>ボーナスストアPlus今日 <strong>+${saving.toLocaleString()}pt</strong></div>`);
-    if (plan.bs.isExtra && r.price >= 3000) {
-      lines.push(`<div>追加日 <strong>+${plan.bs.extra.toLocaleString()}pt</strong>（優良ストア +${plan.bs.excellent.toLocaleString()}pt）</div>`);
-    }
+    today.push(`ボーナスストアPlus <strong>+${pct(r.bonusRate, r.bonusRate === 9 ? 10000 : 5000).toLocaleString()}pt</strong>`);
+    if (plan.bs.isExtra && r.price >= 3000) today.push(`追加日 <strong>+${plan.bs.extra.toLocaleString()}pt</strong>（優良ストア +${plan.bs.excellent.toLocaleString()}pt）`);
   }
-  if (plan.fest && r.festTarget !== true) {
-    lines.push(`<div>オトクチャンス日 12/18〜20・超PayPay祭 <span class="note">詳細未確定のため実質価格未算出</span></div>`);
+  today.push(`PayPayカード決済 最大 <strong>+${pct(5, 5000).toLocaleString()}pt</strong>（LINE連携）`);
+  boxes.push({ label: "今日", lines: today });
+  // 超PayPay祭
+  if (plan.fest && r.festTarget === true && plan.fest.rate) {
+    boxes.push({ label: "12/18〜20", lines: [`超PayPay祭 <strong>+${plan.fest.saving.toLocaleString()}pt</strong>（合計${plan.fest.rate === 7 ? "2万円" : "5,000円"}以上）`] });
+  } else if (plan.fest) {
+    boxes.push({ label: "オトクチャンス日 12/18〜20", lines: [`超PayPay祭 <span class="note">詳細未確定のため実質価格未算出</span>`] });
   }
-  lines.push(`<div>PayPayカード決済 最大 <strong>+${Math.min(Math.floor(Math.floor(r.price / 1.1) * 5 / 100), 5000).toLocaleString()}pt</strong>（LINE連携）</div>`);
+  // 5のつく日
   if (plan.five) {
-    lines.push(`<div>5のつく日 ${plan.fmt(plan.five.date)} <strong>+${plan.five.saving.toLocaleString()}pt</strong>（PayPay系決済）</div>`);
+    boxes.push({ label: plan.fmt(plan.five.date), lines: [`5のつく日 <strong>+${plan.five.saving.toLocaleString()}pt</strong>（PayPay系決済）`] });
   }
   const candidates = [plan.five, (r.festTarget === true ? plan.fest : null)].filter(x => x && x.saving > 0)
     .sort((a, b) => b.saving - a.saving || a.wait - b.wait);
   const best = candidates[0] || plan.five;
-  const head = best ? `<div><strong>おすすめ ${plan.fmt(best.date)}・${best.name}</strong><span class="effBig">実質 ${(r.effective - best.saving).toLocaleString()}円</span></div>` : "";
-  return head + lines.join("");
+  const head = best ? `<div class="dayBox bestBox"><strong>おすすめ ${plan.fmt(best.date)}・${best.name}</strong><span class="effBig">実質 ${(r.effective - best.saving).toLocaleString()}円</span></div>` : "";
+  return head + boxes.map(b => `<div class="dayBox"><div class="dayLabel">${b.label}</div>${b.lines.map(l => `<div>${l}</div>`).join("")}</div>`).join("");
 }
 function renderResult() {
   const data = window._data;
