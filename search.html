@@ -26,90 +26,23 @@ th{background:#f2f2f2;white-space:nowrap}
 .tag{display:inline-block;border:1px solid #888;border-radius:999px;padding:1px 8px;margin:2px 2px 0 0;font-size:.8em;white-space:nowrap;background:#f7f7f7}
 img{width:72px;height:72px;object-fit:contain;display:block}
 strong{font-size:1.05em}
-@media (max-width:700px){table{font-size:.85rem}img{width:48px;height:48px}}
-.room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin:12px 0}.room-item{border:1px solid #e3e3e3;border-radius:10px;padding:10px;background:#fff}.room-item a{color:#222;text-decoration:none}.room-item img{width:100%;height:150px;object-fit:contain}.room-item .rname{font-weight:bold;line-height:1.4;margin:8px 0 4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.room-item .rprice{color:#bf0000;font-weight:bold}.room-item .rnote{color:#555;font-size:.85em;line-height:1.4}
-.dayBox{border:1px solid #d9e2ec;border-radius:8px;padding:6px 8px;margin:4px 0;background:#fbfdff}.bestBox{border-color:#f2b544;background:#fff8ea}.dayLabel{font-weight:700;color:#40556b;font-size:12px}
-</style>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="apple-touch-icon" href="icon.svg">
-</head>
-<body>
-<h1>商品検索</h1>
-<p>型番、JANコード、商品名のいずれかで検索できます。同一商品を売る店舗を集め、販売価格からポイント還元を差し引いた実質負担額の安い順に表示します。</p>
-<form id="f"><input id="q" placeholder="例: SV18 FF HE / 5025155139349 / ダイソン V12" required>
-<button type="submit">検索</button></form>
-<p><button id="watchBtn" type="button">この商品がお得になったら通知する</button> <span id="watchMsg"></span></p>
-<p>価格帯（本体価格）：
-<input type="number" id="minPrice" placeholder="下限" style="width:110px"> 円 〜
-<input type="number" id="maxPrice" placeholder="上限" style="width:110px"> 円
-<button type="button" id="clearPrice">クリア</button>
-<span id="priceCount"></span>
-<label><input type="checkbox" id="cheapestOnly"> 最安だけ表示</label></p>
-<p>下限 <input type="range" id="minRange" style="width:220px">
-上限 <input type="range" id="maxRange" style="width:220px"></p>
-<p id="zoneBtns"></p>
-<div id="result"></div>
-<p class="note">注意事項：送料の金額は当サイトでは確認できません。送料無料と表示された店舗以外は、実質価格に送料が含まれていません。購入前にリンク先で送料をご確認ください。ポイント還元とキャンペーンの上乗せは見込みであり、条件により変わります。店舗ごとのクーポンは当サイトでは確認できないため、実質価格に含まれていません。クーポンの有無はリンク先でご確認ください。</p>
-<p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。価格・ポイントは検索時点の情報で変動します。</p>
-<script>
-const API_BASE = "https://ec-price-search.blacksugar0331.workers.dev";
-const fmtDate = (iso) => { const [y, m, d] = iso.split("-"); return `${Number(m)}/${Number(d)}`; };
-document.getElementById("f").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const q = document.getElementById("q").value.trim();
-  const box = document.getElementById("result");
-  box.textContent = "検索中…";
-  try {
-    const res = await fetch(API_BASE + "/search?q=" + encodeURIComponent(q));
-    const data = await res.json();
-    if (!data.rows || !data.rows.length) { box.textContent = "該当する商品が見つかりませんでした。"; return; }
-    window._data = data;
-    const prices = data.rows.map(r => r.price);
-    const lo = Math.min(...prices), hi = Math.max(...prices);
-    for (const id of ["minRange", "maxRange"]) {
-      const el = document.getElementById(id);
-      el.min = lo; el.max = hi; el.step = Math.max(10, Math.round((hi - lo) / 200));
-    }
-    document.getElementById("minRange").value = lo;
-    document.getElementById("maxRange").value = hi;
-    document.getElementById("minPrice").value = "";
-    document.getElementById("maxPrice").value = "";
-    buildZoneButtons(prices);
-    renderResult();
-  } catch (e) {
-    box.textContent = "検索に失敗しました。時間をおいて再度お試しください。";
-  }
-});
 
-function buildZoneButtons(prices) {
-  const sorted = [...prices].sort((a,b)=>a-b);
-  const pct = (p) => sorted[Math.min(sorted.length-1, Math.floor(sorted.length*p))];
-  const med = pct(0.5);
-  const zones = [
-    ["全体", sorted[0], sorted[sorted.length-1]],
-    ["ボリュームゾーン（中央50%）", pct(0.25), pct(0.75)],
-    ["中央値±20%", Math.round(med*0.8), Math.round(med*1.2)],
-    ["安い半分", sorted[0], med],
-    ["高い半分", med, sorted[sorted.length-1]],
-  ];
-  const box = document.getElementById("zoneBtns");
-  box.innerHTML = "価格帯: ";
-  for (const [label, lo, hi] of zones) {
-    const n = prices.filter(x => x >= lo && x <= hi).length;
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = `${label} ${lo.toLocaleString()}〜${hi.toLocaleString()}円（${n}件）`;
-    b.style.margin = "2px";
-    b.onclick = () => {
-      document.getElementById("minPrice").value = lo;
-      document.getElementById("maxPrice").value = hi;
-      document.getElementById("minRange").value = lo;
-      document.getElementById("maxRange").value = hi;
-      renderResult();
-    };
-    box.appendChild(b);
-  }
+@media (max-width:700px){
+  .tableWrap{overflow-x:visible}
+  table{min-width:0;width:100%}
+  thead{display:none}
+  tbody tr{display:grid;grid-template-columns:64px 1fr 1fr;gap:4px 10px;border:1px solid #d9e2ec;border-radius:10px;padding:10px;margin:0 0 12px;background:#fff}
+  tbody td{border:none;padding:2px 0;display:block}
+  tbody td:nth-child(1){grid-row:1/3}
+  tbody td:nth-child(2){grid-column:2/4}
+  tbody td:nth-child(3){grid-column:2/4}
+  tbody td:nth-child(4){grid-column:2/3}
+  tbody td:nth-child(5){grid-column:3/4}
+  tbody td:nth-child(6){grid-column:2/4}
+  tbody td:nth-child(7){grid-column:2/4}
+  tbody td:nth-child(8){grid-column:1/4}
+  td img{width:64px;height:64px}
+  .priceButtons button{width:100%;text-align:left}
 }
 
 // キャンペーン計算（2026-12-16 公式ページ確認）
