@@ -125,6 +125,95 @@ async function checkWatches(env){
   }while(cursor);
 }
 
+// ---- ボーナスストアPlus 対象ストア判定 (2026-12-16 実地確認) ----
+// 公式ページから当日のイベントIDを読み取り、カテゴリ別対象ストア一覧を
+// POST /promotion/campaign/buybuy/api/acstores/ で取得してKVへ保存する。
+// 取得には公式ページのCookieとRefererが必要 (実地確認: 無いと400/無応答)。
+// 当日分が取れていない日は判定せず、フロントの条件付き表示に戻す。
+function jstDateKey(now = Date.now()) {
+  return new Date(now + 9 * 3600 * 1000).toISOString().slice(0, 10);
+}
+function extractStoreIds(text) {
+  const ids = new Set();
+  if (!text) return ids;
+  for (const m of String(text).matchAll(/store\.shopping\.yahoo\.co\.jp\/([A-Za-z0-9_-]+)\/?/g)) ids.add(m[1].toLowerCase());
+  return ids;
+}
+const BONUS_CAPS = { 4: 5000, 9: 10000 };
+function bonusSaving(price, rate) {
+  if (!price || !BONUS_CAPS[rate]) return 0;
+  return Math.min(Math.floor((Math.floor(price / 1.1) * rate) / 100), BONUS_CAPS[rate]);
+}
+const BONUS_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36";
+async function fetchBonusCategoryStoreIds(eventId, category, cookie) {
+  const res = await fetch("https://shopping.yahoo.co.jp/promotion/campaign/buybuy/api/acstores/", {
+    method: "POST",
+    headers: { "content-type": "application/json; charset=utf-8", "user-agent": BONUS_UA,
+      "referer": "https://shopping.yahoo.co.jp/promotion/campaign/bsplus/",
+      "origin": "https://shopping.yahoo.co.jp", "cookie": cookie },
+    body: JSON.stringify({ eventId: String(eventId), campaignType: "point", category: String(category) })
+  });
+  if (!res.ok) throw new Error("acstores " + res.status);
+  const data = await res.json();
+  if (data.code !== 0) throw new Error("acstores code " + data.code);
+  return extractStoreIds(data.data && data.data.html);
+}
+async function refreshBonusStores(env) {
+  if (!env.WATCH_KV) return null;
+  const today = jstDateKey();
+  const cached = await env.WATCH_KV.get("bonus:" + today, "json");
+  if (cached && cached.stores && Object.keys(cached.stores).length) return cached;
+  if (await env.WATCH_KV.get("bonus:fail:" + today)) return null;
+  try {
+    const pageRes = await fetch("https://shopping.yahoo.co.jp/promotion/campaign/bsplus/",
+      { headers: { "user-agent": BONUS_UA } });
+    if (!pageRes.ok) throw new Error("bsplus page " + pageRes.status);
+    const setCookies = pageRes.headers.getSetCookie ? pageRes.headers.getSetCookie() : [];
+    const cookie = setCookies.map(c => c.split(";")[0]).join("; ");
+    const pageHtml = await pageRes.text();
+    const eventIds = { plus9: null, plus4: null };
+    for (const m of pageHtml.matchAll(/(\+9%対象ストア|\+4%対象ストア)/g)) {
+      const ev = pageHtml.slice(m.index, m.index + 3000).match(/'eventId': (\d+)/);
+      if (ev) { if (m[1].startsWith("+9")) eventIds.plus9 = ev[1]; else eventIds.plus4 = ev[1]; }
+    }
+    if (!eventIds.plus9 || !eventIds.plus4) throw new Error("bonus event ids not found");
+    // 家電・スマホ/パソコン・テレビ/オーディオ・ゲーム
+    const categories = ["2505", "2502", "2504", "2511"];
+    const stores = {};
+    for (const category of categories)
+      for (const id of await fetchBonusCategoryStoreIds(eventIds.plus4, category, cookie)) stores[id] = 4;
+    for (const category of categories)
+      for (const id of await fetchBonusCategoryStoreIds(eventIds.plus9, category, cookie)) stores[id] = 9;
+    if (!Object.keys(stores).length) throw new Error("bonus stores empty");
+    const data = { date: today, fetchedAt: new Date().toISOString(), stores,
+      counts: { plus9: Object.values(stores).filter(r => r === 9).length,
+                plus4: Object.values(stores).filter(r => r === 4).length },
+      sourceUrl: "https://shopping.yahoo.co.jp/promotion/campaign/bsplus/" };
+    await env.WATCH_KV.put("bonus:" + today, JSON.stringify(data), { expirationTtl: 86400 * 2 });
+    return data;
+  } catch (e) {
+    await env.WATCH_KV.put("bonus:fail:" + today, String(e && e.message || e), { expirationTtl: 3600 });
+    return null;
+  }
+}
+async function loadBonusStores(env) {
+  if (!env.WATCH_KV) return null;
+  const today = jstDateKey();
+  const cached = await env.WATCH_KV.get("bonus:" + today, "json");
+  if (cached && cached.date === today && cached.stores && Object.keys(cached.stores).length) return cached;
+  return refreshBonusStores(env);
+}
+function annotateBonus(rows, bonusData) {
+  const stores = bonusData && bonusData.date === jstDateKey() ? bonusData.stores : null;
+  for (const r of rows) {
+    const rate = stores && r.sellerId ? stores[r.sellerId] || null : null;
+    r.bonusRate = rate;
+    r.bonusSaving = rate ? bonusSaving(r.price, rate) : 0;
+    r.effectiveWithBonusToday = rate ? r.effective - r.bonusSaving : null;
+  }
+  return rows;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -186,7 +275,7 @@ export default {
         const price = h.price || 0;
         const point = h.point?.lyLimitedBonusAmount || 0;
         const ship = h.shipping?.code;
-        return { seller: h.seller?.name || "-", price, point, ship, name: h.name || "",
+        return { seller: h.seller?.name || "-", sellerId: (h.seller?.sellerId || "").toLowerCase() || null, price, point, ship, name: h.name || "",
           pointTimes: h.point?.lyLimitedBonusTimes || 0,
           premiumPoint: h.point?.lyLimitedPremiumBonusAmount || 0,
           premiumPrice: h.premiumPriceStatus ? h.premiumPrice : null,
@@ -211,7 +300,10 @@ export default {
 
     const amazonUrl = env.AMAZON_TAG
       ? `https://www.amazon.co.jp/s?k=${encodeURIComponent(q)}&tag=${env.AMAZON_TAG}` : null;
-    return new Response(JSON.stringify({ rows, patterns, amazonUrl, campaign: campaignAdvice(rows) }), { headers });
+    const bonusData = await loadBonusStores(env).catch(() => null);
+    annotateBonus(rows, bonusData);
+    return new Response(JSON.stringify({ rows, patterns, amazonUrl, campaign: campaignAdvice(rows),
+      bonusStore: bonusData ? { date: bonusData.date, fetchedAt: bonusData.fetchedAt, counts: bonusData.counts, sourceUrl: bonusData.sourceUrl } : null }), { headers });
   },
-  async scheduled(event, env, ctx) { ctx.waitUntil(checkWatches(env)); }
+  async scheduled(event, env, ctx) { ctx.waitUntil(Promise.allSettled([checkWatches(env), refreshBonusStores(env)])); }
 };
