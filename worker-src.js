@@ -287,6 +287,12 @@ export default {
     } else {
       const data = await yahooSearch(env, { query: q, results: "100", condition: "new" });
       const allHits = data.hits || [];
+      // 本体が高額な商品は関連度順100件にアクセサリばかり入るため、価格の高い順でも取得して混ぜる
+      try {
+        const dataHigh = await yahooSearch(env, { query: q, results: "50", condition: "new", sort: "-price" });
+        const seenUrls = new Set(allHits.map(h => h.url));
+        for (const h of (dataHigh.hits || [])) if (!seenUrls.has(h.url)) { seenUrls.add(h.url); allHits.push(h); }
+      } catch (e) { /* 高価格側が取れなくても検索本体は返す */ }
       const matched = matchHits(allHits, q);
       // 関連商品（広告枠）: 一致しなかった同系統商品から、JAN重複を除いて最大8件
       const matchedUrls = new Set(matched.map(h => h.url));
