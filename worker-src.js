@@ -9,7 +9,7 @@ const EXCLUDE = ["箱不良", "訳あり", "中古", "ジャンク", "シュリ�
 async function yahooSearch(env, params) {
   const url = new URL("https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch");
   url.searchParams.set("appid", env.YAHOO_CLIENT_ID);
-  if (env.VC_SID && env.VC_PID) {
+  if (false && env.VC_SID && env.VC_PID) { // サイト審査通過まで無効（リンクが無効ページになるため）
     url.searchParams.set("affiliate_type", "vc");
     url.searchParams.set("affiliate_id",
       `http://ck.jp.ap.valuecommerce.com/servlet/referral?sid=${env.VC_SID}&pid=${env.VC_PID}&vc_url=`);
