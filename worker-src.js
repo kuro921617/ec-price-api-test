@@ -244,6 +244,7 @@ export default {
 
     const isJan = /^\d{13}$/.test(q);
     let hits;
+    let relatedHits = [];
     if (isJan) {
       const data = await yahooSearch(env, { jan_code: q, results: "50", condition: "new", sort: "+price" });
       hits = (data.hits || []).filter(h => h.janCode === q);
@@ -251,6 +252,13 @@ export default {
       const data = await yahooSearch(env, { query: q, results: "100", condition: "new" });
       const allHits = data.hits || [];
       const matched = matchHits(allHits, q);
+      // 関連商品（広告枠）: 一致しなかった同系統商品から、JAN重複を除いて最大8件
+      const matchedUrls = new Set(matched.map(h => h.url));
+      const seenJan = new Set();
+      relatedHits = allHits.filter(h => !matchedUrls.has(h.url) && h.price > 0
+        && !EXCLUDE.some(x => (h.name || "").includes(x)))
+        .filter(h => { const k = h.janCode || h.name; if (seenJan.has(k)) return false; seenJan.add(k); return true; })
+        .slice(0, 8);
       // 一致する商品が1件でもあれば、一致しない商品は出さない。
       hits = matched.length ? matched : allHits;
       const counts = {};
@@ -302,7 +310,10 @@ export default {
       ? `https://www.amazon.co.jp/s?k=${encodeURIComponent(q)}&tag=${env.AMAZON_TAG}` : null;
     const bonusData = await loadBonusStores(env).catch(() => null);
     annotateBonus(rows, bonusData);
-    return new Response(JSON.stringify({ rows, patterns, amazonUrl, campaign: campaignAdvice(rows),
+    const related = relatedHits.map(h => { const price = h.price || 0; const point = h.point?.lyLimitedBonusAmount || 0;
+      return { name: h.name || "", seller: h.seller?.name || "-", price, point, effective: price - point,
+        shippingFree: h.shipping?.code === 2, url: h.url, image: h.image?.medium || h.image?.small || null }; });
+    return new Response(JSON.stringify({ rows, patterns, amazonUrl, related, campaign: campaignAdvice(rows),
       bonusStore: bonusData ? { date: bonusData.date, fetchedAt: bonusData.fetchedAt, counts: bonusData.counts, sourceUrl: bonusData.sourceUrl } : null }), { headers });
   },
   async scheduled(event, env, ctx) { ctx.waitUntil(Promise.allSettled([checkWatches(env), refreshBonusStores(env)])); }
