@@ -177,6 +177,9 @@ function campaignCell(r, plan) {
       lines.push(`<div>追加日 <strong>+${plan.bs.extra.toLocaleString()}pt</strong>（優良ストア +${plan.bs.excellent.toLocaleString()}pt）</div>`);
     }
   }
+  if (plan.fest && r.festTarget !== true) {
+    lines.push(`<div>オトクチャンス日 12/18〜20・超PayPay祭 <span class="note">詳細未確定のため実質価格未算出</span></div>`);
+  }
   lines.push(`<div>PayPayカード決済 最大 <strong>+${Math.min(Math.floor(Math.floor(r.price / 1.1) * 5 / 100), 5000).toLocaleString()}pt</strong>（LINE連携）</div>`);
   if (plan.five) {
     lines.push(`<div>5のつく日 ${plan.fmt(plan.five.date)} <strong>+${plan.five.saving.toLocaleString()}pt</strong>（PayPay系決済）</div>`);
