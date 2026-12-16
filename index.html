@@ -44,6 +44,58 @@ strong{font-size:1.05em}
   input[type=range]{width:45%}
 }
 
+/* ランディング／ROOMカード（欠落していた定義の復旧） */
+.card{border:1px solid #d9e2ec;border-radius:10px;padding:16px;margin:16px 0;background:#fff}
+.popular{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.popular li{margin:0}
+.popular a{display:inline-block;border:1px solid #06c;border-radius:999px;padding:6px 14px;text-decoration:none;color:#06c}
+.room-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:12px}
+.room-item{border:1px solid #e2e8f0;border-radius:10px;padding:10px;background:#fff}
+.room-item a{display:block;color:inherit;text-decoration:none}
+.room-item img{width:100%;height:140px;object-fit:contain;display:block;margin-bottom:8px}
+.rname{font-weight:bold;line-height:1.4}
+.rprice{color:#9a3412;font-weight:bold;margin-top:4px}
+.rnote{color:#555;font-size:.85em;line-height:1.45;margin-top:4px}
+.room-link{display:inline-block;background:#bf0000;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold}
+/* チェックボックス・スライダーへの幅指定の巻き込み解除 */
+input[type=checkbox]{width:auto}
+input[type=range]{width:min(42%,320px)}
+/* 表見出しの途中切れ防止 */
+th{white-space:normal}
+@media (max-width:700px){
+  .room-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .room-item img{height:110px}
+}
+*{box-sizing:border-box}img{max-width:100%}body{overflow-x:hidden}
+th{padding:10px 8px;line-height:1.4}td{line-height:1.5}
+@media(max-width:700px){button{min-height:44px}.popular a{padding:10px 16px}label{min-height:44px;display:inline-flex;align-items:center;gap:6px}}
+:focus-visible{outline:3px solid #f2b544;outline-offset:2px}
+@media(max-width:700px){#f{display:flex;gap:8px}#q{flex:1;min-width:0;width:auto}#f button{flex:0 0 auto}}
+@media(min-width:701px){tbody tr:nth-child(even){background:#f8fafc}tbody tr:hover{background:#fff8ea}}
+@media(max-width:700px){.name a{-webkit-line-clamp:4;overflow-wrap:anywhere}.seller a{overflow-wrap:anywhere}}
+.num,.rprice{font-variant-numeric:tabular-nums}
+@media(max-width:700px){.tag{white-space:normal;line-height:1.35}}
+h1{margin:8px 0 4px;line-height:1.3}h2{margin:28px 0 12px;line-height:1.4}
+.dayBox{border:1px solid #d9e2ec;border-radius:8px;padding:8px 10px;margin:6px 0;background:#fbfdff;overflow-wrap:anywhere}.dayLabel{font-weight:700;color:#40556b;font-size:.85rem;margin-bottom:2px}
+.bestBox{border-color:#f2b544;background:#fff8ea}
+@media(max-width:700px){#watchBtn{width:100%}}
+#priceButtons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#priceButtons button{border:1px solid #b6c6d6;border-radius:8px;background:#fff;cursor:pointer}
+@media(max-width:700px){input[type=range]{display:block;width:100%;margin:10px 0;min-height:32px}}
+input[type=range],input[type=checkbox]{accent-color:#06c}
+@media(max-width:700px){.room-grid{grid-template-columns:1fr 1fr;gap:10px}.card{padding:12px}}
+@media(min-width:701px){.room-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+@media(max-width:700px){.rname{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.rnote{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}}
+.card,.room-item{box-shadow:0 1px 3px rgba(15,40,70,.06)}
+@media(max-width:700px){body{font-size:16px}.note{font-size:.9rem}.sub,.todaySub,.diffSub{font-size:.85rem}}
+.note,.sub,.todaySub,.rnote{color:#444}
+@media(max-width:700px){tbody td:first-child img{width:88px;height:88px;margin:0 auto}}
+@media(min-width:701px){tbody td:first-child img{margin:0 auto}}
+@media(max-width:700px){#minPrice,#maxPrice{width:38%!important;min-height:44px}}
+form{margin:16px 0 8px}p{margin:10px 0}
+@media(max-width:700px){.name a,.seller a{text-underline-offset:3px;line-height:1.5}}
+a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
+@media(max-width:700px){body{padding:12px;line-height:1.55}h1{font-size:1.35rem}}
+@media(min-width:701px){body{padding:24px 16px 40px}tbody tr:first-child th{position:sticky;top:0;background:#eef3f8;z-index:1}}
 </style></head><body>
 <h1>ポイ活買い時ラボ</h1>
 <p class="note">実質価格で一番お得なタイミング</p>
