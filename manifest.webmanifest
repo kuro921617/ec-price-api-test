@@ -1,1 +1,1 @@
-{"name": "実質価格比較", "short_name": "実質価格", "start_url": "./search.html", "display": "standalone", "background_color": "#ffffff", "theme_color": "#1a73e8", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}
+{"name": "ポイ活買い時ラボ", "short_name": "買い時ラボ", "start_url": "./search.html", "display": "standalone", "background_color": "#ffffff", "theme_color": "#1a73e8", "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}
