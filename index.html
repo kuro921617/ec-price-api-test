@@ -27,6 +27,15 @@ th{background:#f2f2f2;white-space:nowrap}
 img{width:72px;height:72px;object-fit:contain;display:block}
 strong{font-size:1.05em}
 @media (max-width:700px){table{font-size:.85rem}img{width:48px;height:48px}}
+
+.card{background:#fff;border:1px solid #ddd;border-radius:12px;padding:16px 20px;margin:16px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+body{background:#f7f8fa}
+h1{margin-bottom:4px}
+.room a{display:inline-block;background:#bf0000;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold}
+.popular li{display:inline-block;margin:4px}
+.popular a{display:inline-block;border:1px solid #06c;color:#06c;padding:6px 14px;border-radius:999px;text-decoration:none;background:#fff}
+.popular a:hover{background:#06c;color:#fff}
+ul.popular{list-style:none;padding:0}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -46,9 +55,10 @@ strong{font-size:1.05em}
 <label><input type="checkbox" id="cheapestOnly"> 最安だけ表示</label></p>
 <p>下限 <input type="range" id="minRange" style="width:220px">
 上限 <input type="range" id="maxRange" style="width:220px"></p>
+<p id="zoneBtns"></p>
 <div id="result"></div>
 <p class="note">注意事項：送料の金額は当サイトでは確認できません。送料無料と表示された店舗以外は、実質価格に送料が含まれていません。購入前にリンク先で送料をご確認ください。ポイント還元とキャンペーンの上乗せは見込みであり、条件により変わります。店舗ごとのクーポンは当サイトでは確認できないため、実質価格に含まれていません。クーポンの有無はリンク先でご確認ください。</p>
-<p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。価格・ポイントは検索時点の情報で変動します。</p>
+</section><p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。価格・ポイントは検索時点の情報で変動します。</p>
 <script>
 const API_BASE = "https://ec-price-search.blacksugar0331.workers.dev";
 const fmtDate = (iso) => { const [y, m, d] = iso.split("-"); return `${Number(m)}/${Number(d)}`; };
@@ -72,11 +82,42 @@ document.getElementById("f").addEventListener("submit", async (e) => {
     document.getElementById("maxRange").value = hi;
     document.getElementById("minPrice").value = "";
     document.getElementById("maxPrice").value = "";
+    buildZoneButtons(prices);
     renderResult();
   } catch (e) {
     box.textContent = "検索に失敗しました。時間をおいて再度お試しください。";
   }
 });
+
+function buildZoneButtons(prices) {
+  const sorted = [...prices].sort((a,b)=>a-b);
+  const pct = (p) => sorted[Math.min(sorted.length-1, Math.floor(sorted.length*p))];
+  const med = pct(0.5);
+  const zones = [
+    ["全体", sorted[0], sorted[sorted.length-1]],
+    ["ボリュームゾーン（中央50%）", pct(0.25), pct(0.75)],
+    ["中央値±20%", Math.round(med*0.8), Math.round(med*1.2)],
+    ["安い半分", sorted[0], med],
+    ["高い半分", med, sorted[sorted.length-1]],
+  ];
+  const box = document.getElementById("zoneBtns");
+  box.innerHTML = "価格帯: ";
+  for (const [label, lo, hi] of zones) {
+    const n = prices.filter(x => x >= lo && x <= hi).length;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = `${label} ${lo.toLocaleString()}〜${hi.toLocaleString()}円（${n}件）`;
+    b.style.margin = "2px";
+    b.onclick = () => {
+      document.getElementById("minPrice").value = lo;
+      document.getElementById("maxPrice").value = hi;
+      document.getElementById("minRange").value = lo;
+      document.getElementById("maxRange").value = hi;
+      renderResult();
+    };
+    box.appendChild(b);
+  }
+}
 function renderResult() {
   const data = window._data;
   const box = document.getElementById("result");
@@ -214,7 +255,7 @@ const _q = new URLSearchParams(location.search).get('q');
 if (_q) { document.getElementById('q').value = _q; document.getElementById('f').requestSubmit(); }
 </script>
 
-<h2>できること</h2>
+<section class="card"><h2>できること</h2>
 <ul>
 <li>店舗ごとの本体価格・ポイント還元・実質価格を一覧比較</li>
 <li>「ポイント還元込最安」と「ポイント還元含まず最安」をタグで表示</li>
@@ -222,9 +263,9 @@ if (_q) { document.getElementById('q').value = _q; document.getElementById('f').
 <li>Yahoo! 5のつく日など、キャンペーン日の実質価格とおすすめ購入日を提案</li>
 <li>「お得になったら通知する」で、見守り中の商品が安くなるタイミングに通知</li>
 </ul>
-<h2>人気商品から比較する</h2><ul><li><a href="#" onclick="document.getElementById('q').value='ダイソン V12';document.getElementById('f').requestSubmit();return false;">ダイソン V12 の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='iPhone 16 Pro 256GB';document.getElementById('f').requestSubmit();return false;">iPhone 16 Pro 256GB の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='AirPods Pro';document.getElementById('f').requestSubmit();return false;">AirPods Pro の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='ソニー WH-1000XM5';document.getElementById('f').requestSubmit();return false;">ソニー WH-1000XM5 の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='Nintendo Switch 有機EL';document.getElementById('f').requestSubmit();return false;">Nintendo Switch 有機EL の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='ルンバ j7';document.getElementById('f').requestSubmit();return false;">ルンバ j7 の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='パナソニック ナノケア';document.getElementById('f').requestSubmit();return false;">パナソニック ナノケア の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='象印 炎舞炊き';document.getElementById('f').requestSubmit();return false;">象印 炎舞炊き の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='シャープ プラズマクラスター';document.getElementById('f').requestSubmit();return false;">シャープ プラズマクラスター の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='バルミューダ トースター';document.getElementById('f').requestSubmit();return false;">バルミューダ トースター の実質価格を比較する</a></li></ul>
-<h2>順位付けの方法と前提</h2>
+</section><section class="card"><h2>人気商品から比較する</h2><ul class="popular"><li><a href="#" onclick="document.getElementById('q').value='ダイソン V12';document.getElementById('f').requestSubmit();return false;">ダイソン V12 の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='iPhone 16 Pro 256GB';document.getElementById('f').requestSubmit();return false;">iPhone 16 Pro 256GB の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='AirPods Pro';document.getElementById('f').requestSubmit();return false;">AirPods Pro の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='ソニー WH-1000XM5';document.getElementById('f').requestSubmit();return false;">ソニー WH-1000XM5 の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='Nintendo Switch 有機EL';document.getElementById('f').requestSubmit();return false;">Nintendo Switch 有機EL の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='ルンバ j7';document.getElementById('f').requestSubmit();return false;">ルンバ j7 の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='パナソニック ナノケア';document.getElementById('f').requestSubmit();return false;">パナソニック ナノケア の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='象印 炎舞炊き';document.getElementById('f').requestSubmit();return false;">象印 炎舞炊き の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='シャープ プラズマクラスター';document.getElementById('f').requestSubmit();return false;">シャープ プラズマクラスター の実質価格を比較する</a></li><li><a href="#" onclick="document.getElementById('q').value='バルミューダ トースター';document.getElementById('f').requestSubmit();return false;">バルミューダ トースター の実質価格を比較する</a></li></ul>
+</section><section class="card room"><h2>楽天ROOMでも紹介中</h2><p>楽天市場で買うならこちら。ポイント還元込みで検討したい家電・PC周辺機器をROOMにまとめています。</p><p><a href="https://room.rakuten.co.jp/room_397860a906/items" target="_blank" rel="noopener">楽天ROOMを見る</a></p></section><section class="card"><h2>順位付けの方法と前提</h2>
 <p>実質価格は「本体価格 − ポイント還元」で計算し、ポイントは1ポイント=1円で換算しています。期間限定ポイントには有効期限があるため、使い切れない場合は実質負担額が上がります。中古品・箱不良・訳あり品・アウトレット品・ふるさと納税は除外しています。送料金額と店舗クーポンは取得できないため、送料別の店舗は実質価格に送料を含みません。エアコンなど工事費が別途かかる商品は、リンク先でご確認ください。</p>
-<p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。</p>
+</section><p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。</p>
 </body>
 </html>
