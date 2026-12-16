@@ -332,7 +332,7 @@ document.getElementById('f').addEventListener('submit', async (e) => {
       document.getElementById('minRange').value=mn; document.getElementById('maxRange').value=mx;
       document.getElementById('minPrice').value=''; document.getElementById('maxPrice').value='';
       const q1=prices[Math.floor(prices.length*0.25)], q3=prices[Math.floor(prices.length*0.75)], med=prices[Math.floor(prices.length/2)];
-      const sets=[['全体',mn,mx],['ボリュームゾーン（中央50%）',q1,q3],['中央値±20%',Math.round(med*0.8),Math.round(med*1.2)],['安い半分',mn,med],['高い半分',med,mx]];
+      const sets=[['全体',mn,mx],['ボリュームゾーン（中央50%）',q1,q3],['中央値±20%',Math.round(med*0.8),Math.round(med*1.2)]];
       document.getElementById('priceButtons').innerHTML = sets.map(s=>{
         const n=data.rows.filter(r=>r.price>=s[1]&&r.price<=s[2]).length;
         return `<button type="button" onclick="document.getElementById('minPrice').value=${s[1]};document.getElementById('maxPrice').value=${s[2]};renderResult()">${s[0]} ${s[1].toLocaleString()}〜${s[2].toLocaleString()}円（${n}件）</button>`;
