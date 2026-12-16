@@ -143,7 +143,7 @@ function renderResult() {
     const campaignBase = freePoint || paidPoint;
     const campaignSaving = c && campaignBase ? Math.min(Math.floor(Math.floor(campaignBase.price / 1.1) * 0.04), 2000) : 0;
     const campaignEffective = campaignBase ? campaignBase.effective - campaignSaving : 0;
-    const table = `<h2>Yahoo!ショッピング</h2><div style="overflow-x:auto"><table>
+    const table = `<h2>検索結果（実質価格の安い順）</h2><div style="overflow-x:auto"><table>
       <colgroup><col style="width:88px"><col><col style="width:150px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col style="width:76px"><col style="width:150px"></colgroup>
       <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料別</th><th>おすすめ購入日</th></tr>` +
       display.map(({ row: r, tags }) => {
@@ -153,7 +153,7 @@ function renderResult() {
         return `<tr>
         <td>${r.image ? `<a href="${r.url}" rel="nofollow sponsored"><img src="${r.image}" alt="" loading="lazy"></a>` : ""}</td>
         <td class="name"><a href="${r.url}" rel="nofollow sponsored" title="${(r.name || "").replace(/"/g, "&quot;")}">${r.name || ""}</a><div>${chips}</div></td>
-        <td class="seller"><a href="${r.url}" rel="nofollow sponsored">${r.seller}</a></td>
+        <td class="seller"><a href="${r.url}" rel="nofollow sponsored">${r.seller}</a><span class="sub">${r.mallLabel || "Yahoo!ショッピング"}</span></td>
         <td class="num">${r.price.toLocaleString()}円${r.premiumPrice && r.premiumPrice !== r.price ? `<span class="sub">プレミアム ${r.premiumPrice.toLocaleString()}円</span>` : ""}${r.discountedPrice ? `<span class="sub">割引 ${r.discountedPrice.toLocaleString()}円</span>` : ""}</td>
         <td class="num">${r.point.toLocaleString()}pt${r.pointTimes ? `<span class="sub">${r.pointTimes}倍</span>` : ""}${r.premiumPoint && r.premiumPoint !== r.point ? `<span class="sub">プレミアム ${r.premiumPoint.toLocaleString()}pt</span>` : ""}</td>
         <td class="num"><strong>${r.effective.toLocaleString()}円</strong></td>
@@ -164,9 +164,8 @@ function renderResult() {
       ? `今日（${fmtDate(c.nextDate)}）はYahoo! ${c.name}です。エントリーしてPayPay系決済で買うと、さらに最大${campaignSaving.toLocaleString()}pt分お得になり、実質は約${campaignEffective.toLocaleString()}円です。`
       : `${fmtDate(c.nextDate)}（あと${c.waitDays}日）のYahoo! ${c.name}にエントリーしてPayPay系決済で買うと、さらに最大${campaignSaving.toLocaleString()}pt分お得になり、実質は約${campaignEffective.toLocaleString()}円です。価格変動・在庫切れのリスクと比べてご判断ください。`}
       <a href="${c.sourceUrl}">キャンペーン詳細</a></p>` : "";
-    box.innerHTML = table +
-      (data.amazonUrl ? `<p><a href="${data.amazonUrl}" rel="nofollow sponsored">Amazonで価格を確認する</a></p>` : "") +
-      campaign;
+    const amazon = data.amazonUrl ? `<p style="margin:12px 0"><a href="${data.amazonUrl}" rel="nofollow sponsored" style="display:inline-block;padding:10px 16px;border:1px solid #d97706;border-radius:8px;background:#fff7e6;color:#7c4a03;font-weight:bold;text-decoration:none">Amazonで価格を確認する</a> <span class="sub" style="display:inline">Amazonは価格データ未取得のため、検索リンクのみ表示しています</span></p>` : "";
+    box.innerHTML = amazon + table + campaign;
 }
 document.getElementById("cheapestOnly").addEventListener("change", renderResult);
 document.getElementById("minPrice").addEventListener("input", (e) => {
