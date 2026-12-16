@@ -214,6 +214,42 @@ function annotateBonus(rows, bonusData) {
   return rows;
 }
 
+async function loadFestStores(env) {
+  if (!env.WATCH_KV) return null;
+  const today = jstDateKey();
+  const cached = await env.WATCH_KV.get("fest:" + today, "json");
+  if (cached && cached.date === today) return cached;
+  if (await env.WATCH_KV.get("fest:fail:" + today)) return null;
+  try {
+    const pageRes = await fetch("https://shopping.yahoo.co.jp/promotion/sale/ppf/",
+      { headers: { "user-agent": BONUS_UA } });
+    if (!pageRes.ok) throw new Error("ppf page " + pageRes.status);
+    const setCookies = pageRes.headers.getSetCookie ? pageRes.headers.getSetCookie() : [];
+    const cookie = setCookies.map(c => c.split(";")[0]).join("; ");
+    const pageHtml = await pageRes.text();
+    const m = pageHtml.match(/eventIdList[^0-9]*([0-9]{4,})/);
+    if (!m) throw new Error("fest event id not found");
+    const stores = {};
+    for (const category of ["2505", "2502", "2504", "2511"]) {
+      try {
+        for (const id of await fetchBonusCategoryStoreIds(m[1], category, cookie)) stores[id] = true;
+      } catch (e) { /* 開始前は対象ストア一覧が空の場合がある */ }
+    }
+    const data = { date: today, fetchedAt: new Date().toISOString(), stores,
+      count: Object.keys(stores).length, sourceUrl: "https://shopping.yahoo.co.jp/promotion/sale/ppf/" };
+    await env.WATCH_KV.put("fest:" + today, JSON.stringify(data), { expirationTtl: 86400 * 2 });
+    return data;
+  } catch (e) {
+    await env.WATCH_KV.put("fest:fail:" + today, String(e && e.message || e), { expirationTtl: 3600 });
+    return null;
+  }
+}
+function annotateFest(rows, festData) {
+  const stores = festData && festData.date === jstDateKey() && festData.count > 0 ? festData.stores : null;
+  for (const r of rows) r.festTarget = stores && r.sellerId ? !!stores[r.sellerId] : null;
+  return rows;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -329,11 +365,14 @@ export default {
       ? `https://www.amazon.co.jp/s?k=${encodeURIComponent(q)}&tag=${env.AMAZON_TAG}` : null;
     const bonusData = await loadBonusStores(env).catch(() => null);
     annotateBonus(rows, bonusData);
+    const festData = await loadFestStores(env).catch(() => null);
+    annotateFest(rows, festData);
     const related = relatedHits.map(h => { const price = h.price || 0; const point = h.point?.lyLimitedBonusAmount || 0;
       return { name: h.name || "", seller: h.seller?.name || "-", price, point, effective: price - point,
         shippingFree: h.shipping?.code === 2, url: h.url, image: h.image?.medium || h.image?.small || null }; });
     return new Response(JSON.stringify({ rows, patterns, amazonUrl, related, campaign: campaignAdvice(rows),
-      bonusStore: bonusData ? { date: bonusData.date, fetchedAt: bonusData.fetchedAt, counts: bonusData.counts, sourceUrl: bonusData.sourceUrl } : null }), { headers });
+      bonusStore: bonusData ? { date: bonusData.date, fetchedAt: bonusData.fetchedAt, counts: bonusData.counts, sourceUrl: bonusData.sourceUrl } : null,
+      festStore: festData ? { date: festData.date, count: festData.count, sourceUrl: festData.sourceUrl } : null }), { headers });
   },
   async scheduled(event, env, ctx) { ctx.waitUntil(Promise.allSettled([checkWatches(env), refreshBonusStores(env)])); }
 };

@@ -162,28 +162,27 @@ function campaignPlan(price) {
   return { five, fest, bs, best, fmt };
 }
 
+
 function campaignCell(r, plan) {
   const lines = [];
-  if (plan.fest) {
-    lines.push(plan.fest.rate
-      ? `<div><strong>超PayPay祭 12/18〜20</strong><br>最大 +${plan.fest.saving.toLocaleString()}pt（+${plan.fest.rate}%・上限7,000pt）<span class="sub">条件: 期間中合計${plan.fest.rate === 7 ? "20,000" : "5,000"}円以上・対象ストア（BONUS表示）・要エントリー</span></div>`
-      : `<div><strong>超PayPay祭 12/18〜20</strong><span class="sub">この商品単体では期間中合計5,000円未満のため対象外（他商品との合計で5,000円以上なら+4%、20,000円以上なら+7%、上限7,000pt・対象ストア・要エントリー）</span></div>`);
+  if (plan.fest && r.festTarget === true && plan.fest.rate) {
+    lines.push(`<div>超PayPay祭 12/18〜20 最大 <strong>+${plan.fest.saving.toLocaleString()}pt</strong><span class="sub">+${plan.fest.rate}%・上限7,000pt・期間中合計${plan.fest.rate === 7 ? "20,000" : "5,000"}円以上・要エントリー</span></div>`);
   }
   if (r.bonusRate) {
     const cap = r.bonusRate === 9 ? 10000 : 5000;
     const saving = Math.min(Math.floor(Math.floor(r.price / 1.1) * r.bonusRate / 100), cap);
-    lines.push(`<div><strong>ボーナスストアPlus（今日・対象確認済み）</strong><br>最大 +${saving.toLocaleString()}pt（+${r.bonusRate}%・上限${cap.toLocaleString()}pt/日）<span class="sub">条件: 対象ストア・要エントリー（注文前）</span></div>`);
-  } else {
-    lines.push(`<div><strong>ボーナスストアPlus（毎日）</strong><br>対象ストアなら最大 +${plan.bs.high.toLocaleString()}pt（+9%・上限10,000pt/日）<span class="sub">+4%対象なら +${plan.bs.low.toLocaleString()}pt（上限5,000pt/日）。条件: 対象ストア・要エントリー。本日分判定では対象外または未判定</span></div>`);
-  }
-  if (plan.bs.isExtra) {
-    lines.push(`<div><strong>ボーナスストアPlus 追加日（今日）</strong><span class="sub">さらに+2%で最大 +${plan.bs.extra.toLocaleString()}pt、優良ストアならさらに+3%で最大 +${plan.bs.excellent.toLocaleString()}pt（各上限5,000pt・1注文3,000円以上・要エントリー）</span></div>`);
+    lines.push(`<div>ボーナスストアPlus（今日） 最大 <strong>+${saving.toLocaleString()}pt</strong><span class="sub">+${r.bonusRate}%・上限${cap.toLocaleString()}pt/日・要エントリー</span></div>`);
+    if (plan.bs.isExtra && r.price >= 3000) {
+      lines.push(`<div>追加日 さらに+2% 最大 <strong>+${plan.bs.extra.toLocaleString()}pt</strong><span class="sub">優良ストアはさらに+3% 最大 +${plan.bs.excellent.toLocaleString()}pt（各上限5,000pt・1注文3,000円以上）</span></div>`);
+    }
   }
   if (plan.five) {
-    lines.push(`<div><strong>5のつく日 ${plan.fmt(plan.five.date)}${plan.five.wait === 0 ? "（今日）" : `（あと${plan.five.wait}日）`}</strong><br>最大 +${plan.five.saving.toLocaleString()}pt（+4%・上限2,000pt）<span class="sub">条件: PayPayクレジット／PayPay残高等／PayPayカード（ゴールド含む）決済・開催日ごとに要エントリー</span></div>`);
+    lines.push(`<div>5のつく日 ${plan.fmt(plan.five.date)} 最大 <strong>+${plan.five.saving.toLocaleString()}pt</strong><span class="sub">+4%・上限2,000pt・PayPay系決済・要エントリー</span></div>`);
   }
-  const best = plan.best;
-  const head = best ? `<div><strong>おすすめ ${plan.fmt(best.date)}${best.wait === 0 ? "（今日）" : `（あと${best.wait}日）`}・${best.name}</strong><span class="effBig">実質 ${(r.effective - best.saving).toLocaleString()}円</span><span class="sub">キャンペーン最大 +${best.saving.toLocaleString()}pt込み。ボーナスストアPlus対象なら併用でさらに下がる場合があります</span></div>` : "";
+  const candidates = [plan.five, (r.festTarget === true ? plan.fest : null)].filter(x => x && x.saving > 0)
+    .sort((a, b) => b.saving - a.saving || a.wait - b.wait);
+  const best = candidates[0] || plan.five;
+  const head = best ? `<div><strong>おすすめ ${plan.fmt(best.date)}${best.wait === 0 ? "（今日）" : `（あと${best.wait}日）`}・${best.name}</strong><span class="effBig">実質 ${(r.effective - best.saving).toLocaleString()}円</span></div>` : "";
   return head + lines.join("");
 }
 function renderResult() {
@@ -227,7 +226,7 @@ function renderResult() {
     const minEffective = display.length ? Math.min(...display.map(({ row }) => row.effective)) : 0;
     const table = `<h2>検索結果（実質価格の安い順）</h2><div style="overflow-x:auto"><table>
       <colgroup><col style="width:88px"><col><col style="width:160px"><col style="width:100px"><col style="width:100px"><col style="width:134px"><col style="width:70px"><col style="width:158px"></colgroup>
-      <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料別</th><th>キャンペーン最大値・条件<br>（おすすめ購入日）</th></tr>` +
+      <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料別</th><th>おすすめ購入日・キャンペーン</th></tr>` +
       display.map(({ row: r, tags }) => {
         const plan = campaignPlan(r.price); const s = plan.best ? plan.best.saving : 0;
         const chips = tags
