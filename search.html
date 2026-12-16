@@ -45,6 +45,17 @@ strong{font-size:1.05em}
   .priceButtons button{width:100%;text-align:left}
 }
 
+</style></head><body>
+<h1>ポイ活買い時ラボ</h1>
+<p class="note">実質価格で一番お得なタイミング</p>
+<form id="f"><input id="q" placeholder="型番・JANコード・商品名" aria-label="検索語"><button type="submit">検索</button></form>
+<p><button id="watchBtn" type="button">この商品がお得になったら通知する</button> <span id="watchMsg" class="note"></span></p>
+<div id="priceButtons"></div>
+<p>価格帯 <input id="minPrice" type="number" placeholder="下限" style="width:110px"> 〜 <input id="maxPrice" type="number" placeholder="上限" style="width:110px"> <button id="clearPrice" type="button">クリア</button> <span id="priceCount" class="note"></span></p>
+<p><input id="minRange" type="range" min="0" max="100000" value="0"> <input id="maxRange" type="range" min="0" max="100000" value="100000"></p>
+<p><label><input id="cheapestOnly" type="checkbox"> 最安だけ表示</label></p>
+<div id="result"></div>
+<script>
 // キャンペーン計算（2026-12-16 公式ページ確認）
 // 5のつく日: +4% 上限2,000pt / 超PayPay祭 2026-12-18〜20: 合計5,000円以上+4%・20,000円以上+7% 上限7,000pt 対象ストア限定
 // ボーナスストアPlus: 毎日 対象ストアで+4%(上限5,000pt/日)または+9%(上限10,000pt/日)。対象ストアは日替わりでAPIでは判定できないため条件付き表示。
@@ -249,6 +260,34 @@ document.getElementById('watchBtn').addEventListener('click', async () => {
     await saveWatchId(data.id);
     msg.textContent = '通知を設定しました。お得なタイミングになったらお知らせします。';
   } catch (e) { msg.textContent = '設定に失敗しました: ' + e.message; }
+});
+</script>
+<script>
+document.getElementById('f').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const q = document.getElementById('q').value.trim();
+  if (!q) return;
+  const box = document.getElementById('result');
+  box.innerHTML = '<p>検索中…</p>';
+  try {
+    const res = await fetch('https://ec-price-search.blacksugar0331.workers.dev/search?q=' + encodeURIComponent(q));
+    const data = await res.json();
+    window._data = data;
+    if (data.rows && data.rows.length) {
+      const prices = data.rows.map(r => r.price).sort((a,b)=>a-b);
+      const mn = prices[0], mx = prices[prices.length-1];
+      for (const id of ['minRange','maxRange']) { const el=document.getElementById(id); el.min=mn; el.max=mx; }
+      document.getElementById('minRange').value=mn; document.getElementById('maxRange').value=mx;
+      document.getElementById('minPrice').value=''; document.getElementById('maxPrice').value='';
+      const q1=prices[Math.floor(prices.length*0.25)], q3=prices[Math.floor(prices.length*0.75)], med=prices[Math.floor(prices.length/2)];
+      const sets=[['全体',mn,mx],['ボリュームゾーン（中央50%）',q1,q3],['中央値±20%',Math.round(med*0.8),Math.round(med*1.2)],['安い半分',mn,med],['高い半分',med,mx]];
+      document.getElementById('priceButtons').innerHTML = sets.map(s=>{
+        const n=data.rows.filter(r=>r.price>=s[1]&&r.price<=s[2]).length;
+        return `<button type="button" onclick="document.getElementById('minPrice').value=${s[1]};document.getElementById('maxPrice').value=${s[2]};renderResult()">${s[0]} ${s[1].toLocaleString()}〜${s[2].toLocaleString()}円（${n}件）</button>`;
+      }).join(' ');
+    }
+    renderResult();
+  } catch (err) { box.innerHTML = '<p>検索に失敗しました: ' + err.message + '</p>'; }
 });
 </script>
 <script>
