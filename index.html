@@ -24,7 +24,7 @@ th{background:#f2f2f2;white-space:nowrap}
 .tag.green{color:#fff;border-color:#0a7d33;background:#0a7d33;font-weight:bold}
 .tag.red{color:#c00;border-color:#c00;font-weight:bold;background:#fff0f0}
 .bonusTag{display:inline-block;max-width:100%;box-sizing:border-box;white-space:normal;word-break:break-word;line-height:1.35;background:#fff7e6;border:1px solid #d97706;color:#7c4a03;font-weight:bold;border-radius:8px;padding:2px 7px;margin-top:3px;font-size:.8em}
-.effBig{display:block;font-size:1.18em;font-weight:bold;color:#9a3412;background:#fff7e6;border-radius:6px;padding:2px 6px;margin-top:2px;white-space:nowrap}
+.effBig{display:block;font-size:1.08em;font-weight:bold;color:#9a3412;background:#fff7e6;border-radius:6px;padding:2px 4px;margin-top:2px;white-space:normal;word-break:break-word;box-sizing:border-box;max-width:100%}
 .diffSub{display:block;color:#666;font-size:.85em;margin-top:2px;white-space:nowrap}
 .tag{display:inline-block;border:1px solid #888;border-radius:999px;padding:1px 8px;margin:2px 2px 0 0;font-size:.8em;white-space:nowrap;background:#f7f7f7}
 img{width:72px;height:72px;object-fit:contain;display:block}
@@ -199,7 +199,7 @@ function renderResult() {
     const campaignEffective = campaignBase ? campaignBase.effective - campaignSaving : 0;
     const minEffective = display.length ? Math.min(...display.map(({ row }) => row.effective)) : 0;
     const table = `<h2>検索結果（実質価格の安い順）</h2><div style="overflow-x:auto"><table>
-      <colgroup><col style="width:88px"><col><col style="width:172px"><col style="width:104px"><col style="width:104px"><col style="width:118px"><col style="width:76px"><col style="width:150px"></colgroup>
+      <colgroup><col style="width:88px"><col><col style="width:160px"><col style="width:100px"><col style="width:100px"><col style="width:134px"><col style="width:70px"><col style="width:158px"></colgroup>
       <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料別</th><th>おすすめ購入日</th></tr>` +
       display.map(({ row: r, tags }) => {
         const plan = campaignPlan(r.price); const s = plan.best ? plan.best.saving : 0;
