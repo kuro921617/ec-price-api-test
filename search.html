@@ -165,6 +165,11 @@ function campaignCell(r, plan) {
   const candidates = [plan.five, (r.festTarget === true ? plan.fest : null)].filter(x => x && x.saving > 0)
     .sort((a, b) => b.saving - a.saving || a.wait - b.wait);
   const best = candidates[0] || plan.five;
+  if (best) {
+    const dup = best.name === "5のつく日" ? plan.fmt(plan.five.date) : "12/18〜20";
+    const i = boxes.findIndex(b => b.label === dup);
+    if (i >= 0) boxes.splice(i, 1);
+  }
   const head = best ? `<div class="dayBox bestBox"><strong>おすすめ ${plan.fmt(best.date)}・${best.name}</strong><span class="effBig">実質 約${(r.effective - best.saving - pct(5, 5000)).toLocaleString()}円</span></div>` : "";
   return head + boxes.map(b => `<div class="dayBox"><div class="dayLabel">${b.label}${b.eff != null ? `　実質 約${b.eff.toLocaleString()}円` : ""}</div>${b.lines.map(l => `<div>${l}</div>`).join("")}</div>`).join("");
 }
