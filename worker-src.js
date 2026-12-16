@@ -259,6 +259,25 @@ export default {
         && !EXCLUDE.some(x => (h.name || "").includes(x)))
         .filter(h => { const k = h.janCode || h.name; if (seenJan.has(k)) return false; seenJan.add(k); return true; })
         .slice(0, 8);
+      if (relatedHits.length < 8) {
+        // 型番トークンを除いた広い検索語で同系統商品を補う
+        const broad = q.split(/\s+/).filter(t => !/\d/.test(t)).join(" ") || q;
+        if (broad && broad !== q) {
+          try {
+            const data3 = await yahooSearch(env, { query: broad, results: "50", condition: "new" });
+            const matchedJan = new Set(matched.map(h => h.janCode).filter(Boolean));
+            for (const h of (data3.hits || [])) {
+              if (relatedHits.length >= 8) break;
+              if (!(h.price > 0) || matchedUrls.has(h.url)) continue;
+              if (h.janCode && matchedJan.has(h.janCode)) continue;
+              if (EXCLUDE.some(x => (h.name || "").includes(x))) continue;
+              const k = h.janCode || h.name;
+              if (seenJan.has(k)) continue;
+              seenJan.add(k); relatedHits.push(h);
+            }
+          } catch (e) { /* 関連商品は取れなくても検索本体は返す */ }
+        }
+      }
       // 一致する商品が1件でもあれば、一致しない商品は出さない。
       hits = matched.length ? matched : allHits;
       const counts = {};
