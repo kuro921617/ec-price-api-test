@@ -205,6 +205,10 @@ document.getElementById('watchBtn').addEventListener('click', async () => {
   } catch (e) { msg.textContent = '設定に失敗しました: ' + e.message; }
 });
 </script>
+<script>
+const _q = new URLSearchParams(location.search).get('q');
+if (_q) { document.getElementById('q').value = _q; document.getElementById('f').requestSubmit(); }
+</script>
 </body>
 
 </html>
