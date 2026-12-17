@@ -9,7 +9,7 @@ const EXCLUDE = ["箱不良", "訳あり", "中古", "ジャンク", "シュリ�
 async function yahooSearch(env, params) {
   const url = new URL("https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch");
   url.searchParams.set("appid", env.YAHOO_CLIENT_ID);
-  if (false && env.VC_SID && env.VC_PID) { // サイト審査通過まで無効（リンクが無効ページになるため）
+  if (env.VC_SID && env.VC_PID) { // サイト審査通過まで無効（リンクが無効ページになるため）
     url.searchParams.set("affiliate_type", "vc");
     url.searchParams.set("affiliate_id",
       `http://ck.jp.ap.valuecommerce.com/servlet/referral?sid=${env.VC_SID}&pid=${env.VC_PID}&vc_url=`);
@@ -85,7 +85,9 @@ async function bestEffective(env,q){
   const isJan=/^\d{13}$/.test(q);
   const data=isJan?await yahooSearch(env,{jan_code:q,results:'50',condition:'new',sort:'+price'})
                   :await yahooSearch(env,{query:q,results:'100',condition:'new'});
-  let hits=(data.hits||[]).filter(h=>!EXCLUDE.some(x=>(h.name||'').includes(x)));
+  let all=data.hits||[];
+  if(!isJan){ try{ const dh=await yahooSearch(env,{query:q,results:'50',condition:'new',sort:'-price'}); const seen=new Set(all.map(h=>h.url)); for(const h of (dh.hits||[])) if(!seen.has(h.url)) all.push(h);}catch(e){} }
+  let hits=all.filter(h=>!EXCLUDE.some(x=>(h.name||'').includes(x)));
   if(isJan)hits=hits.filter(h=>h.janCode===q); else {const m=matchHits(hits,q); if(m.length)hits=m;}
   const rows=hits.map(h=>({price:h.price||0,effective:(h.price||0)-(h.point?.lyLimitedBonusAmount||0),shippingFree:h.shipping?.code===2})).filter(r=>r.price>0);
   if(!rows.length)return null;
@@ -237,7 +239,7 @@ async function loadFestStores(env) {
     }
     const data = { date: today, fetchedAt: new Date().toISOString(), stores,
       count: Object.keys(stores).length, sourceUrl: "https://shopping.yahoo.co.jp/promotion/sale/ppf/" };
-    await env.WATCH_KV.put("fest:" + today, JSON.stringify(data), { expirationTtl: 86400 * 2 });
+    await env.WATCH_KV.put("fest:" + today, JSON.stringify(data), { expirationTtl: data.count ? 86400 * 2 : 3600 }); // 空一覧は1時間だけ保持し、開始後に再取得する
     return data;
   } catch (e) {
     await env.WATCH_KV.put("fest:fail:" + today, String(e && e.message || e), { expirationTtl: 3600 });
@@ -274,8 +276,9 @@ export default {
       const msg = env.WATCH_KV ? await env.WATCH_KV.get("msg:" + id, "json") : null;
       return new Response(JSON.stringify(msg || { title: "お得情報", body: "見守り中の商品を確認してください", url: "https://kuro921617.github.io/ec-price-api-test/search.html" }), { headers });
     }
+    if (url.pathname === "/health") return new Response(JSON.stringify({ ok: true }), { headers });
     if (url.pathname !== "/search") return new Response("not found", { status: 404 });
-    const q = (url.searchParams.get("q") || "").trim();
+    const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
     if (!q) return new Response(JSON.stringify({ rows: [] }), { headers });
 
     const isJan = /^\d{13}$/.test(q);
@@ -297,13 +300,13 @@ export default {
       // 関連商品（広告枠）: 一致しなかった同系統商品から、JAN重複を除いて最大8件
       const matchedUrls = new Set(matched.map(h => h.url));
       const seenJan = new Set();
-      relatedHits = allHits.filter(h => !matchedUrls.has(h.url) && h.price > 0
+      relatedHits = allHits.filter(h => !matchedUrls.has(h.url) && h.price > 0 && !(h.name || "").includes("互換")
         && !EXCLUDE.some(x => (h.name || "").includes(x)))
         .filter(h => { const k = h.janCode || h.name; if (seenJan.has(k)) return false; seenJan.add(k); return true; })
         .slice(0, 8);
       if (relatedHits.length < 8) {
         // 型番トークンを除いた広い検索語で同系統商品を補う
-        const broad = q.split(/\s+/).filter(t => !/\d/.test(t)).join(" ") || q;
+        const broad = q.split(/\s+/).map(t => t.replace(/[0-9].*$/, "")).filter(t => t.length >= 2).join(" ") || q;
         if (broad && broad !== q) {
           try {
             const data3 = await yahooSearch(env, { query: broad, results: "50", condition: "new" });
@@ -329,9 +332,7 @@ export default {
       if (topJan && matched.length && hasModelToken) {
         const data2 = await yahooSearch(env, { jan_code: topJan, results: "50", condition: "new", sort: "+price" });
         const janHits = matchHits((data2.hits || []).filter(h => h.janCode === topJan), q);
-        if (janHits.length >= 5) {
-          hits = janHits;
-        } else if (janHits.length) {
+        if (janHits.length) { // JAN一致分で置き換えず統合する（別バリエーションの本体を落とさない）
           const seen = new Set(janHits.map(h => h.url));
           hits = janHits.concat(hits.filter(h => !seen.has(h.url)));
         }
@@ -352,6 +353,7 @@ export default {
           effective: price - point, shippingFree: ship === 2, url: h.url, image: h.image?.medium || h.image?.small || null };
       })
       .filter(r => r.price > 0);
+    rows = [...new Map(rows.map(r => [r.url, r])).values()];
     const pick = (list, key) => list.length ? list.reduce((a, b) => (b[key] < a[key] ? b : a)) : null;
     const free = rows.filter(r => r.shippingFree);
     const paid = rows.filter(r => !r.shippingFree);
@@ -365,7 +367,7 @@ export default {
       paidPoint: paidPoint && (!freePoint || paidPoint.effective < freePoint.effective) ? paidPoint : null,
       paidNoPoint: paidNoPoint && (!freeNoPoint || paidNoPoint.price < freeNoPoint.price) ? paidNoPoint : null
     };
-    rows = rows.sort((a, b) => (b.shippingFree - a.shippingFree) || (a.effective - b.effective)).slice(0, 100);
+    rows = rows.sort((a, b) => a.effective - b.effective).slice(0, 100);
 
     const amazonUrl = env.AMAZON_TAG
       ? `https://www.amazon.co.jp/s?k=${encodeURIComponent(q)}&tag=${env.AMAZON_TAG}` : null;
@@ -380,5 +382,10 @@ export default {
       bonusStore: bonusData ? { date: bonusData.date, fetchedAt: bonusData.fetchedAt, counts: bonusData.counts, sourceUrl: bonusData.sourceUrl } : null,
       festStore: festData ? { date: festData.date, count: festData.count, sourceUrl: festData.sourceUrl } : null }), { headers });
   },
-  async scheduled(event, env, ctx) { ctx.waitUntil(Promise.allSettled([checkWatches(env), refreshBonusStores(env)])); }
+  async scheduled(event, env, ctx) {
+    // "0 15 * * *" = 日本時間0時: キャンペーン詳細・対象店舗確認のみ（見守り通知は送らない）
+    // "0 0 * * *" = 日本時間9時: 見守り通知＋キャンペーン確認
+    if (event.cron === "0 15 * * *") { ctx.waitUntil(Promise.allSettled([refreshBonusStores(env), loadFestStores(env)])); }
+    else { ctx.waitUntil(Promise.allSettled([checkWatches(env), refreshBonusStores(env), loadFestStores(env)])); }
+  }
 };
