@@ -10,7 +10,7 @@ self.addEventListener('push', event => {
       });
       if (id) { const r = await fetch('https://ec-price-search.blacksugar0331.workers.dev/push-message?id=' + id); if (r.ok) msg = await r.json(); }
     } catch (e) {}
-    await self.registration.showNotification(msg.title, { body: msg.body, icon: 'icon.svg', data: { url: msg.url } });
+    await self.registration.showNotification(msg.title, { body: msg.body, icon: 'icon.svg', tag: 'kaidoki-watch', renotify: true, data: { url: msg.url } });
   })());
 });
 self.addEventListener('notificationclick', event => {

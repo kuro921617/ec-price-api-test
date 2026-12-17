@@ -2,4 +2,17 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://kuro921617.github.io/ec-price-api-test/</loc><lastmod>2026-12-17</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
   <url><loc>https://kuro921617.github.io/ec-price-api-test/search.html</loc><lastmod>2026-12-17</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/campaign/5day.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/campaign/paypay-fes.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/campaign/bonus-store-plus.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/item/dyson-v12.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/item/wf-1000xm6.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/item/wh-1000xm5.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/item/airpods-pro-3.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/item/iphone-16-pro-256gb.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/item/galaxy-z-fold7.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/item/switch-oled.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/item/roomba-j7.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/item/mx-master-3s.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://kuro921617.github.io/ec-price-api-test/item/kindle-paperwhite.html</loc><lastmod>2026-12-17</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
 </urlset>

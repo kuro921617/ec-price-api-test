@@ -4,33 +4,39 @@
 // Yahoo!ショッピング商品検索API v3 を呼び、同一JANの店舗を実質負担額順に返す。
 // Client ID をフロントエンドに置かないためのプロキシ。
 
-const EXCLUDE = ["箱不良", "訳あり", "中古", "ジャンク", "シュリンク破れ", "外箱傷", "アウトレット", "開封済", "ふるさと納税"];
+const EXCLUDE = ["箱不良", "訳あり", "中古", "ジャンク", "シュリンク破れ", "外箱傷", "アウトレット", "開封済", "ふるさと納税", "レンタル", "定期購入"];
 
 async function yahooSearch(env, params) {
   const url = new URL("https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch");
   url.searchParams.set("appid", env.YAHOO_CLIENT_ID);
-  if (env.VC_SID && env.VC_PID) { // サイト審査通過まで無効（リンクが無効ページになるため）
+  if (env.VC_SID && env.VC_PID) { // サイト審査通過済み（2026-12-17）。VCアフィリエイトリンク有効
     url.searchParams.set("affiliate_type", "vc");
     url.searchParams.set("affiliate_id",
       `http://ck.jp.ap.valuecommerce.com/servlet/referral?sid=${env.VC_SID}&pid=${env.VC_PID}&vc_url=`);
   }
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
-  const res = await fetch(url);
+  const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
   if (!res.ok) throw new Error("yahoo api " + res.status);
   return res.json();
 }
 
 
 
+function normalizeQuery(q) {
+  let t = String(q || "").replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).trim();
+  if (/^[0-9\-\s]+$/.test(t) && t.replace(/[^0-9]/g, "").length === 13) t = t.replace(/[^0-9]/g, "");
+  return t.slice(0, 100);
+}
 function tokensOf(q) { return q.toLowerCase().match(/[a-z0-9]+/g) || []; }
 function matchHits(hits, q) {
   const qLower = q.toLowerCase();
   const tokens = qLower.match(/[a-z0-9]+/g) || [];
-  const variants = ["max", "plus", "mini", "ultra", "lite"];
-  const excludedVariants = variants.filter(v => !tokens.includes(v));
+  const variants = ["max", "plus", "mini", "ultra", "lite", "pro"];
+  // ブランド名1語だけの検索では派生名を除外しない（Anker Pro等を落とさない）
+  const excludedVariants = tokens.length >= 2 ? variants.filter(v => !tokens.includes(v)) : [];
   return hits.filter(h => {
     const raw = h.name || "";
-    const name = raw.toLowerCase().replace(/\s+/g, "");
+    const name = raw.toLowerCase().replace(/[\s\-_]/g, "");
     if (excludedVariants.some(v => new RegExp(`(^|[^a-z])${v}([^a-z]|$)`).test(raw.toLowerCase()))) return false;
     if (!tokens.length) return raw.replace(/\s+/g, "").includes(q.replace(/\s+/g, ""));
     if (tokens.length <= 1) return true;
@@ -89,7 +95,7 @@ async function bestEffective(env,q){
   if(!isJan){ try{ const dh=await yahooSearch(env,{query:q,results:'50',condition:'new',sort:'-price'}); const seen=new Set(all.map(h=>h.url)); for(const h of (dh.hits||[])) if(!seen.has(h.url)) all.push(h);}catch(e){} }
   let hits=all.filter(h=>!EXCLUDE.some(x=>(h.name||'').includes(x)));
   if(isJan)hits=hits.filter(h=>h.janCode===q); else {const m=matchHits(hits,q); if(m.length)hits=m;}
-  const rows=hits.map(h=>({price:h.price||0,effective:(h.price||0)-(h.point?.lyLimitedBonusAmount||0),shippingFree:h.shipping?.code===2})).filter(r=>r.price>0);
+  const rows=hits.map(h=>({price:h.price||0,effective:(h.price||0)-(h.point?.lyLimitedBonusAmount||0),shippingFree:h.shipping?.code===2,sellerId:(h.seller?.sellerId||'').toLowerCase()||null})).filter(r=>r.price>0);
   if(!rows.length)return null;
   const free=rows.filter(r=>r.shippingFree);
   const pool=free.length?free:rows;
@@ -100,27 +106,53 @@ async function checkWatches(env){
   const now=new Date(Date.now()+9*3600*1000);
   const today=now.toISOString().slice(0,10);
   const is5day=[5,15,25].includes(now.getUTCDate());
+  // 対象ストア判定（取得できない日は判定しない。推測で上乗せしない）
+  const bonusData=await loadBonusStores(env).catch(()=>null);
+  const festData=await loadFestStores(env).catch(()=>null);
+  const festActive = today>="2026-12-18" && today<="2026-12-20" && festData && festData.count>0;
   let cursor;
   do{
     const list=await env.WATCH_KV.list({prefix:'watch:',cursor});
     cursor=list.list_complete?undefined:list.cursor;
     for(const k of list.keys){
       const rec=await env.WATCH_KV.get(k.name,'json'); if(!rec)continue;
-      let changed=false;
+      let changed=false; const notes=[];
       for(const w of rec.watches){
         if(w.lastNotified===today)continue;
         const best=await bestEffective(env,w.query); if(!best)continue;
-        const saving=is5day?Math.min(Math.floor(Math.floor(best.price/1.1)*0.04),2000):0;
+        const taxEx=Math.floor(best.price/1.1);
+        let saving=is5day?Math.min(Math.floor(taxEx*0.04),2000):0;
+        const reasons=is5day&&saving>0?['今日はYahoo! 5のつく日、要エントリー']:[];
+        const bRate=bonusData&&best.sellerId?bonusData.stores[best.sellerId]:null;
+        if(bRate){saving+=bonusSaving(best.price,bRate);reasons.push('ボーナスストアPlus +'+bRate+'%対象店舗、要エントリー');}
+        if(festActive&&best.sellerId&&festData.stores[best.sellerId]){
+          const rate=best.price>=20000?7:best.price>=5000?4:0;
+          if(rate){saving+=Math.min(Math.floor(taxEx*rate/100),7000);reasons.push('超PayPay祭 +'+rate+'%対象店舗、要エントリー');}
+        }
         const effToday=best.effective-saving;
         const dropped=w.baseline&&effToday<=w.baseline*0.97;
-        if(is5day&&saving>0||dropped){
-          const id=k.name.slice(6);
-          const msg={title:'お得に買えるタイミングです',body:`${w.name} 実質約${effToday.toLocaleString()}円${is5day?'（今日はYahoo! 5のつく日、要エントリー）':''}`,url:'https://kuro921617.github.io/ec-price-api-test/search.html?q='+encodeURIComponent(w.query)};
-          await env.WATCH_KV.put('msg:'+id,JSON.stringify(msg),{expirationTtl:86400*3});
-          const st=await sendPush(env,rec.subscription);
-          if(st===404||st===410){await env.WATCH_KV.delete(k.name);changed=false;break;}
+        // 通知条件: 3%以上下落／5のつく日（月3回）／超PayPay祭は期間中1回／
+        // ボーナス対象化で基準より下がったとき（毎日対象でも繰り返さない）
+        const festHit=reasons.some(r=>r.startsWith('超PayPay祭'))&&w.lastFestNotified!=='2026-12';
+        const bonusHit=bRate&&w.baseline&&effToday<w.baseline;
+        if(dropped||(is5day&&saving>0)||festHit||bonusHit){
+          if(festHit)w.lastFestNotified='2026-12';
+          notes.push({w,effToday,reasons});
           w.lastNotified=today; w.baseline=effToday; changed=true;
         }else if(!w.baseline){w.baseline=best.effective;changed=true;}
+      }
+      if(notes.length){
+        // 複数見守りでも通知は1通にまとめ、msg上書きで取りこぼさない
+        const id=k.name.slice(6);
+        const first=notes[0];
+        const body=notes.length===1
+          ? `${first.w.name} 実質約${first.effToday.toLocaleString()}円${first.reasons.length?'（'+first.reasons.join('／')+'）':''}`
+          : notes.map(n=>`${n.w.name} 実質約${n.effToday.toLocaleString()}円`).join('、');
+        const msg={title:'お得に買えるタイミングです',body,
+          url:'https://kuro921617.github.io/ec-price-api-test/search.html?q='+encodeURIComponent(first.w.query)};
+        await env.WATCH_KV.put('msg:'+id,JSON.stringify(msg),{expirationTtl:86400*3});
+        const st=await sendPush(env,rec.subscription);
+        if(st===404||st===410){await env.WATCH_KV.delete(k.name);continue;}
       }
       if(changed)await env.WATCH_KV.put(k.name,JSON.stringify(rec));
     }
@@ -252,21 +284,26 @@ function annotateFest(rows, festData) {
   return rows;
 }
 
-export default {
-  async fetch(request, env) {
+async function handleRequest(request, env) {
     const url = new URL(request.url);
     const headers = { "content-type": "application/json; charset=utf-8",
-      "access-control-allow-origin": "https://kuro921617.github.io" };
+      "access-control-allow-origin": "https://kuro921617.github.io", "cache-control": "no-store" };
     if (request.method === "OPTIONS") return new Response(null, { headers: { ...headers, "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "content-type" } });
     if (url.pathname === "/watch" && request.method === "POST") {
       if (!env.WATCH_KV) return new Response(JSON.stringify({ error: "kv not configured" }), { status: 503, headers });
       const body = await request.json().catch(() => null);
       if (!body?.subscription?.endpoint || !body?.query) return new Response(JSON.stringify({ error: "bad request" }), { status: 400, headers });
+      let endpointUrl; try { endpointUrl = new URL(body.subscription.endpoint); } catch (e) { endpointUrl = null; }
+      if (!endpointUrl || endpointUrl.protocol !== "https:") return new Response(JSON.stringify({ error: "bad endpoint" }), { status: 400, headers });
       const id = await sha256hex(body.subscription.endpoint);
       const rec = (await env.WATCH_KV.get("watch:" + id, "json")) || { subscription: body.subscription, watches: [] };
       rec.subscription = body.subscription;
-      if (!rec.watches.some(w => w.query === body.query)) {
-        rec.watches.push({ query: String(body.query).slice(0, 100), name: String(body.name || body.query).slice(0, 80), baseline: body.effective || null, lastNotified: null });
+      const wq = normalizeQuery(body.query);
+      const existing = rec.watches.find(w => w.query === wq);
+      if (existing) { if (body.effective) existing.baseline = body.effective; }
+      else {
+        if (rec.watches.length >= 20) return new Response(JSON.stringify({ error: "watch limit (20)" }), { status: 400, headers });
+        rec.watches.push({ query: wq, name: String(body.name || wq).slice(0, 80), baseline: body.effective || null, lastNotified: null });
       }
       await env.WATCH_KV.put("watch:" + id, JSON.stringify(rec));
       return new Response(JSON.stringify({ ok: true, id }), { headers });
@@ -278,7 +315,7 @@ export default {
     }
     if (url.pathname === "/health") return new Response(JSON.stringify({ ok: true }), { headers });
     if (url.pathname !== "/search") return new Response("not found", { status: 404 });
-    const q = (url.searchParams.get("q") || "").trim().slice(0, 100);
+    const q = normalizeQuery(url.searchParams.get("q") || "");
     if (!q) return new Response(JSON.stringify({ rows: [] }), { headers });
 
     const isJan = /^\d{13}$/.test(q);
@@ -315,7 +352,7 @@ export default {
               if (relatedHits.length >= 8) break;
               if (!(h.price > 0) || matchedUrls.has(h.url)) continue;
               if (h.janCode && matchedJan.has(h.janCode)) continue;
-              if (EXCLUDE.some(x => (h.name || "").includes(x))) continue;
+              if ((h.name || "").includes("互換") || EXCLUDE.some(x => (h.name || "").includes(x))) continue;
               const k = h.janCode || h.name;
               if (seenJan.has(k)) continue;
               seenJan.add(k); relatedHits.push(h);
@@ -378,9 +415,20 @@ export default {
     const related = relatedHits.map(h => { const price = h.price || 0; const point = h.point?.lyLimitedBonusAmount || 0;
       return { name: h.name || "", seller: h.seller?.name || "-", price, point, effective: price - point,
         shippingFree: h.shipping?.code === 2, url: h.url, image: h.image?.medium || h.image?.small || null }; });
-    return new Response(JSON.stringify({ rows, patterns, amazonUrl, related, campaign: campaignAdvice(rows),
+    return new Response(JSON.stringify({ rows, patterns, amazonUrl, related, fetchedAt: new Date().toISOString(), campaign: campaignAdvice(rows),
       bonusStore: bonusData ? { date: bonusData.date, fetchedAt: bonusData.fetchedAt, counts: bonusData.counts, sourceUrl: bonusData.sourceUrl } : null,
       festStore: festData ? { date: festData.date, count: festData.count, sourceUrl: festData.sourceUrl } : null }), { headers });
+}
+
+export default {
+  async fetch(request, env) {
+    try { return await handleRequest(request, env); }
+    catch (e) {
+      // 例外時もCORS付きJSONで返し、フロントが理由を表示できるようにする
+      return new Response(JSON.stringify({ error: "server error", detail: String(e && e.message || e).slice(0, 200) }),
+        { status: 500, headers: { "content-type": "application/json; charset=utf-8",
+          "access-control-allow-origin": "https://kuro921617.github.io", "cache-control": "no-store" } });
+    }
   },
   async scheduled(event, env, ctx) {
     // "0 15 * * *" = 日本時間0時: キャンペーン詳細・対象店舗確認のみ（見守り通知は送らない）

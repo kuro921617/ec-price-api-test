@@ -1,1 +1,97 @@
-{"campaigns": [{"cap_points": 2000, "conditions": "エントリー後の注文、PayPayクレジット/PayPay残高等/PayPayカードでの支払い。対象金額は税抜・クーポン適用後。", "entry_required": true, "id": "yahoo-5day", "mall": "yahoo", "name": "Yahoo!ショッピング 5のつく日", "rate_percent": 4, "schedule": "毎月5日・15日・25日", "source_url": "https://shopping.yahoo.co.jp/promotion/campaign/5day/", "type": "regular", "verified_at": "2026-12-11"}, {"cap_points": 1000, "conditions": "エントリー+楽天カードでの支払い。上限は要公式確認。", "entry_required": true, "id": "rakuten-5-0", "mall": "rakuten", "name": "楽天市場 5と0のつく日", "rate_percent": 1, "schedule": "毎月5日・10日・15日・20日・25日・30日", "source_url": null, "type": "regular", "verified_at": null}, {"cap_points": 1000, "conditions": "会員ランク別倍率 (ダイヤモンド4倍、プラチナ3倍、ゴールド2倍、通常1倍を含む)。上限は要公式確認。", "entry_required": true, "id": "rakuten-18", "mall": "rakuten", "name": "楽天市場 ご愛顧感謝デー (18日)", "rate_percent": null, "schedule": "毎月18日", "source_url": null, "type": "regular", "verified_at": null}, {"cap_points": 1000, "conditions": "1チーム勝利で特典+1倍、両チーム同日勝利で特典+2倍。1注文1,000円(税込)以上。対象金額は税抜・送料別・クーポン適用後。期間限定ポイント。", "entry_required": true, "id": "rakuten-sports", "mall": "rakuten", "name": "楽天市場 勝ったら倍", "rate_percent": 1, "schedule": "楽天イーグルス/ヴィッセル神戸の勝利翌日 (試合開始21時以降は翌々日) 00:00-23:59", "source_url": "https://event.rakuten.co.jp/campaign/sports/", "type": "event", "verified_at": "2026-12-12"}, {"cap_points": 7000, "conditions": "買いまわりショップ数で倍率 (最大10倍)。1ショップ1,000円(税込)以上。上限・期間は回ごとに公式告知で確認。", "entry_required": true, "id": "rakuten-marathon", "mall": "rakuten", "name": "楽天市場 お買い物マラソン", "rate_percent": null, "schedule": "告知依存 (月1回程度)", "source_url": null, "type": "period", "verified_at": null}, {"id": "yahoo-paypay-matsuri-202612", "mall": "yahoo", "name": "Yahoo!ショッピング 超PayPay祭", "type": "period", "schedule": "2026年12月18日0:00〜12月20日25:59", "rate_percent": 7, "cap_points": 7000, "conditions": "要エントリー、対象ストア限定。期間中合計5,000円以上で+4%、20,000円以上で+7%。上限7,000円相当/期間。対象金額は税抜・クーポン適用後。", "entry_required": true, "source_url": "https://shopping.yahoo.co.jp/promotion/sale/ppf/", "verified_at": "2026-12-16"}, {"id": "yahoo-bonus-store-plus", "mall": "yahoo", "name": "Yahoo!ショッピング ボーナスストアPlus", "type": "daily", "schedule": "毎日（対象ストア日替わり）。さらに+2%・優良ストア+3%は2026年12月3・8・10・16・23・29日", "rate_percent": 9, "cap_points": 10000, "conditions": "要エントリー、対象ストア限定で+4%(上限5,000円相当/日)または+9%(上限10,000円相当/日)。さらに+2%・優良+3%は各上限5,000円相当、1注文3,000円以上。対象金額は税抜・クーポン適用後。対象ストアはAPIで判定不可のため条件付き表示。", "entry_required": true, "source_url": "https://shopping.yahoo.co.jp/promotion/campaign/bsplus/", "verified_at": "2026-12-16"}], "note": "キャンペーンルール台帳。各ルールは公式キャンペーンページを参照し、確認日時と出典URLを持つ。期間型・イベント型は告知確認で更新する。", "updated_at": "2026-12-16"}
+{
+ "campaigns": [
+  {
+   "cap_points": 2000,
+   "conditions": "エントリー後の注文、PayPayクレジット/PayPay残高等/PayPayカードでの支払い。対象金額は税抜・クーポン適用後。",
+   "entry_required": true,
+   "id": "yahoo-5day",
+   "mall": "yahoo",
+   "name": "Yahoo!ショッピング 5のつく日",
+   "rate_percent": 4,
+   "schedule": "毎月5日・15日・25日",
+   "source_url": "https://shopping.yahoo.co.jp/promotion/campaign/5day/",
+   "type": "regular",
+   "verified_at": "2026-12-11"
+  },
+  {
+   "cap_points": 1000,
+   "conditions": "エントリー+楽天カードでの支払い。上限は要公式確認。",
+   "entry_required": true,
+   "id": "rakuten-5-0",
+   "mall": "rakuten",
+   "name": "楽天市場 5と0のつく日",
+   "rate_percent": 1,
+   "schedule": "毎月5日・10日・15日・20日・25日・30日",
+   "source_url": null,
+   "type": "regular",
+   "verified_at": null
+  },
+  {
+   "cap_points": 1000,
+   "conditions": "会員ランク別倍率 (ダイヤモンド4倍、プラチナ3倍、ゴールド2倍、通常1倍を含む)。上限は要公式確認。",
+   "entry_required": true,
+   "id": "rakuten-18",
+   "mall": "rakuten",
+   "name": "楽天市場 ご愛顧感謝デー (18日)",
+   "rate_percent": null,
+   "schedule": "毎月18日",
+   "source_url": null,
+   "type": "regular",
+   "verified_at": null
+  },
+  {
+   "cap_points": 1000,
+   "conditions": "1チーム勝利で特典+1倍、両チーム同日勝利で特典+2倍。1注文1,000円(税込)以上。対象金額は税抜・送料別・クーポン適用後。期間限定ポイント。",
+   "entry_required": true,
+   "id": "rakuten-sports",
+   "mall": "rakuten",
+   "name": "楽天市場 勝ったら倍",
+   "rate_percent": 1,
+   "schedule": "楽天イーグルス/ヴィッセル神戸の勝利翌日 (試合開始21時以降は翌々日) 00:00-23:59",
+   "source_url": "https://event.rakuten.co.jp/campaign/sports/",
+   "type": "event",
+   "verified_at": "2026-12-12"
+  },
+  {
+   "cap_points": 7000,
+   "conditions": "買いまわりショップ数で倍率 (最大10倍)。1ショップ1,000円(税込)以上。上限・期間は回ごとに公式告知で確認。",
+   "entry_required": true,
+   "id": "rakuten-marathon",
+   "mall": "rakuten",
+   "name": "楽天市場 お買い物マラソン",
+   "rate_percent": null,
+   "schedule": "告知依存 (月1回程度)",
+   "source_url": null,
+   "type": "period",
+   "verified_at": null
+  },
+  {
+   "id": "yahoo-paypay-matsuri-202612",
+   "mall": "yahoo",
+   "name": "Yahoo!ショッピング 超PayPay祭",
+   "type": "period",
+   "schedule": "2026年12月18日0:00〜12月20日25:59",
+   "rate_percent": 7,
+   "cap_points": 7000,
+   "conditions": "要エントリー、対象ストア限定。期間中合計5,000円以上で+4%、20,000円以上で+7%。上限7,000円相当/期間。対象金額は税抜・クーポン適用後。",
+   "entry_required": true,
+   "source_url": "https://shopping.yahoo.co.jp/promotion/sale/ppf/",
+   "verified_at": "2026-12-16"
+  },
+  {
+   "id": "yahoo-bonus-store-plus",
+   "mall": "yahoo",
+   "name": "Yahoo!ショッピング ボーナスストアPlus",
+   "type": "daily",
+   "schedule": "毎日（対象ストア日替わり）。さらに+2%・優良ストア+3%は2026年12月3・8・10・16・23・29日",
+   "rate_percent": 9,
+   "cap_points": 10000,
+   "conditions": "要エントリー、対象ストア限定で+4%(上限5,000円相当/日)または+9%(上限10,000円相当/日)。さらに+2%・優良+3%は各上限5,000円相当、1注文3,000円以上。対象金額は税抜・クーポン適用後。対象ストアは公式一覧と照合して判定済み店舗にだけ表示。",
+   "entry_required": true,
+   "source_url": "https://shopping.yahoo.co.jp/promotion/campaign/bsplus/",
+   "verified_at": "2026-12-17"
+  }
+ ],
+ "note": "キャンペーンルール台帳。各ルールは公式キャンペーンページを参照し、確認日時と出典URLを持つ。期間型・イベント型は告知確認で更新する。",
+ "updated_at": "2026-12-17"
+}

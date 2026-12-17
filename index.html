@@ -2,6 +2,8 @@
 <html lang="ja">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>家電・PCの実質価格比較 | ポイント還元込みで買い時が分かる ポイ活買い時ラボ</title>
+<link rel="preconnect" href="https://ec-price-search.blacksugar0331.workers.dev">
+<link rel="dns-prefetch" href="https://item-shopping.c.yimg.jp">
 <link rel="canonical" href="https://kuro921617.github.io/ec-price-api-test/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -21,7 +23,7 @@ table{min-width:980px;border-collapse:collapse;width:100%;table-layout:fixed;mar
 th,td{border:1px solid #ccc;padding:8px;vertical-align:top;word-break:break-word}
 th{background:#f2f2f2;white-space:nowrap}
 .num{text-align:right;white-space:nowrap}
-.sub{display:block;color:#555;font-size:.85em;white-space:nowrap}
+.sub{display:block;color:#555;font-size:.85em;white-space:normal;word-break:break-word}
 .name a{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .seller a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tag.blue{color:#fff;border-color:#06c;background:#06c;font-weight:bold}
@@ -30,8 +32,8 @@ th{background:#f2f2f2;white-space:nowrap}
 .bonusTag{display:inline-block;max-width:100%;box-sizing:border-box;white-space:normal;word-break:break-word;line-height:1.35;background:#fff7e6;border:1px solid #d97706;color:#7c4a03;font-weight:bold;border-radius:8px;padding:2px 7px;margin-top:3px;font-size:.8em}
 .effBig{display:block;font-size:1.08em;font-weight:bold;color:#9a3412;background:#fff7e6;border-radius:6px;padding:2px 4px;margin-top:2px;white-space:normal;word-break:break-word;box-sizing:border-box;max-width:100%}
 .todaySub{display:block;color:#555;font-size:.82em;margin-top:2px;white-space:normal;word-break:break-word;line-height:1.35}
-.diffSub{display:block;color:#666;font-size:.85em;margin-top:2px;white-space:nowrap}
-.tag{display:inline-block;border:1px solid #888;border-radius:999px;padding:1px 8px;margin:2px 2px 0 0;font-size:.8em;white-space:nowrap;background:#f7f7f7}
+.diffSub{display:block;color:#666;font-size:.85em;margin-top:2px;white-space:normal;word-break:break-word}
+.tag{display:inline-block;border:1px solid #888;border-radius:999px;padding:1px 8px;margin:2px 2px 0 0;font-size:.8em;white-space:normal;line-height:1.35;background:#f7f7f7}
 img{width:72px;height:72px;object-fit:contain;display:block}
 strong{font-size:1.05em}
 
@@ -101,6 +103,9 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 @media(max-width:700px){body{padding:12px;line-height:1.55}h1{font-size:1.35rem}}
 @media(min-width:701px){body{padding:24px 16px 40px}tbody tr:first-child th{position:sticky;top:0;background:#eef3f8;z-index:1}}
 .dayBox{font-size:.86em;line-height:1.45;padding:5px 7px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#sortBy{min-height:44px;font-size:1rem;padding:6px}
+.histChip{border:1px solid #b6c6d6;border-radius:999px;background:#fff;padding:4px 12px;cursor:pointer;font-size:.9rem}
 </style><meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="家電・PCの実質価格比較 | ポイ活買い時ラボ">
 <meta name="twitter:description" content="ポイント還元込みの実質価格で店舗を比較し、キャンペーンでお得になる買い時も提案します。">
@@ -111,12 +116,13 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 <p class="note">実質価格で一番お得なタイミング</p>
 <form id="f"><input id="q" placeholder="型番・JANコード・商品名" aria-label="検索語"><button type="submit">検索</button></form>
 <p><button id="watchBtn" type="button">この商品がお得になったら通知する</button> <span id="watchMsg" class="note"></span></p>
-<p id="shareRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><span class="note">この検索結果を共有:</span> <a id="shareX" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #111;border-radius:8px;background:#111;color:#fff;font-weight:bold;text-decoration:none">Xで共有</a> <a id="shareLine" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #06c755;border-radius:8px;background:#06c755;color:#fff;font-weight:bold;text-decoration:none">LINEで共有</a> <button id="shareCopy" type="button" style="padding:8px 14px;border:1px solid #888;border-radius:8px;background:#fff;font-weight:bold;cursor:pointer">リンクをコピー</button> <span id="shareMsg" class="note"></span></p>
+<p id="shareRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><span class="note">この検索結果を共有:</span> <a id="shareX" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #111;border-radius:8px;background:#111;color:#fff;font-weight:bold;text-decoration:none">Xで共有</a> <a id="shareLine" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #06c755;border-radius:8px;background:#06c755;color:#fff;font-weight:bold;text-decoration:none">LINEで共有</a> <button id="shareCopy" type="button" style="padding:8px 14px;border:1px solid #888;border-radius:8px;background:#fff;font-weight:bold;cursor:pointer">リンクをコピー</button> <button id="shareNative" type="button" style="display:none;padding:8px 14px;border:1px solid #06c;border-radius:8px;background:#eaf4ff;color:#06c;font-weight:bold;cursor:pointer">共有</button> <span id="shareMsg" class="note"></span></p>
 
+<p id="historyRow" class="note" style="display:none">最近の検索: <span id="historyChips"></span></p>
 <div id="priceButtons"></div>
-<p>価格帯 <input id="minPrice" type="number" placeholder="下限" style="width:110px"> 〜 <input id="maxPrice" type="number" placeholder="上限" style="width:110px"> <button id="clearPrice" type="button">クリア</button> <span id="priceCount" class="note"></span></p>
-<p><input id="minRange" type="range" min="0" max="100000" value="0"> <input id="maxRange" type="range" min="0" max="100000" value="100000"></p>
-<p><label><input id="cheapestOnly" type="checkbox"> 最安だけ表示</label></p>
+<p><label for="minPrice">価格帯</label> <input id="minPrice" type="number" inputmode="numeric" placeholder="下限" aria-label="価格帯の下限" style="width:110px"> 〜 <input id="maxPrice" type="number" inputmode="numeric" placeholder="上限" aria-label="価格帯の上限" style="width:110px"> <button id="clearPrice" type="button">クリア</button> <span id="priceCount" class="note"></span></p>
+<p><input id="minRange" type="range" min="0" max="100000" value="0" aria-label="価格帯の下限スライダー"> <input id="maxRange" type="range" min="0" max="100000" value="100000" aria-label="価格帯の上限スライダー"></p>
+<p><label><input id="cheapestOnly" type="checkbox"> 最安だけ表示</label>　<label><input id="freeOnly" type="checkbox"> 送料無料のみ</label>　<label for="sortBy">並び順</label> <select id="sortBy"><option value="effective">実質価格の安い順</option><option value="price">本体価格の安い順</option><option value="point">ポイント還元の多い順</option></select></p>
 <div id="result" aria-live="polite"></div>
 <script>
 // キャンペーン計算（2026-12-16 公式ページ確認）
@@ -140,7 +146,7 @@ function campaignPlan(price) {
   if (today <= fEnd) {
     const rate = price >= 20000 ? 7 : price >= 5000 ? 4 : 0;
     const d = today > fStart ? today : fStart;
-    fest = { name: "超PayPay祭", date: d, wait: Math.round((d - today) / 86400000), saving: rate ? pct(rate, 7000) : 0, rate };
+    fest = { name: "超PayPay祭", date: d, wait: Math.round((d - today) / 86400000), saving: rate ? pct(rate, 7000) : 0, rate, label: `${fStart.getMonth()+1}/${fStart.getDate()}〜${fEnd.getDate()}` };
   }
   const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const isExtra = ["2026-12-16", "2026-12-23", "2026-12-29"].includes(key);
@@ -154,6 +160,12 @@ function campaignPlan(price) {
 
 
 
+function todaySavingOf(r, plan) {
+  const taxEx = Math.floor(r.price / 1.1);
+  const pct = (rate, cap) => Math.min(Math.floor(taxEx * rate / 100), cap);
+  return (r.bonusRate ? pct(r.bonusRate, r.bonusRate === 9 ? 10000 : 5000) : 0)
+    + ((r.bonusRate && plan.bs.isExtra && r.price >= 3000) ? plan.bs.extra : 0) + pct(5, 5000);
+}
 function campaignCell(r, plan) {
   const taxEx = Math.floor(r.price / 1.1);
   const pct = (rate, cap) => Math.min(Math.floor(taxEx * rate / 100), cap);
@@ -166,14 +178,13 @@ function campaignCell(r, plan) {
   }
   today.push(`PayPayカード決済 最大 <strong>+${pct(5, 5000).toLocaleString()}pt</strong>（LINE連携）`);
   const cardMax = pct(5, 5000);
-  const todaySaving = (r.bonusRate ? pct(r.bonusRate, r.bonusRate === 9 ? 10000 : 5000) : 0)
-    + ((r.bonusRate && plan.bs.isExtra && r.price >= 3000) ? plan.bs.extra : 0) + cardMax;
+  const todaySaving = todaySavingOf(r, plan);
   boxes.push({ label: "今日", eff: r.effective - todaySaving, lines: today });
   // 超PayPay祭
   if (plan.fest && r.festTarget === true && plan.fest.rate) {
-    boxes.push({ label: "12/18〜20", eff: r.effective - plan.fest.saving - cardMax, lines: [`超PayPay祭 <strong>+${plan.fest.saving.toLocaleString()}pt</strong>（合計${plan.fest.rate === 7 ? "2万円" : "5,000円"}以上）`] });
+    boxes.push({ label: plan.fest.label, eff: r.effective - plan.fest.saving - cardMax, lines: [`超PayPay祭 <strong>+${plan.fest.saving.toLocaleString()}pt</strong>（合計${plan.fest.rate === 7 ? "2万円" : "5,000円"}以上）`] });
   } else if (plan.fest) {
-    boxes.push({ label: "オトクチャンス日 12/18〜20", lines: [`超PayPay祭 <span class="note">詳細未確定のため実質価格未算出</span>`] });
+    boxes.push({ label: "オトクチャンス日 " + plan.fest.label, lines: [`超PayPay祭 <span class="note">詳細未確定のため実質価格未算出</span>`] });
   }
   // 5のつく日
   if (plan.five) {
@@ -183,7 +194,7 @@ function campaignCell(r, plan) {
     .sort((a, b) => b.saving - a.saving || a.wait - b.wait);
   const best = candidates[0] || plan.five;
   if (best) {
-    const dup = best.name === "5のつく日" ? plan.fmt(plan.five.date) : "12/18〜20";
+    const dup = best.name === "5のつく日" ? plan.fmt(plan.five.date) : plan.fest.label;
     const i = boxes.findIndex(b => b.label === dup);
     if (i >= 0) boxes.splice(i, 1);
   }
@@ -195,13 +206,15 @@ function renderResult() {
   const box = document.getElementById("result");
   if (!data) return;
     const c = data.campaign;
-    const minP = Number(document.getElementById("minPrice").value) || 0;
-    const maxP = Number(document.getElementById("maxPrice").value) || Infinity;
+    let minP = Number(document.getElementById("minPrice").value) || 0;
+    let maxP = Number(document.getElementById("maxPrice").value) || Infinity;
+    if (minP > maxP) { const t = minP; minP = maxP; maxP = t; }
     const cheapestOnly = document.getElementById("cheapestOnly").checked;
     // 最安タグは価格帯で絞り込んだ後の範囲で付け直す。
     // 絞り込み前の最安（アクセサリ等）にタグが残ると、表示中の最安にタグが付かず、
     // 「最安だけ表示」と併用したときに0件になるため。
-    const inRange = data.rows.filter(r => r.price >= minP && r.price <= maxP);
+    const freeOnly = document.getElementById("freeOnly").checked;
+    const inRange = data.rows.filter(r => r.price >= minP && r.price <= maxP && (!freeOnly || r.shippingFree));
     const pick = (list, key) => list.length ? list.reduce((a, b) => (b[key] < a[key] ? b : a)) : null;
     const free = inRange.filter(r => r.shippingFree);
     const paid = inRange.filter(r => !r.shippingFree);
@@ -220,29 +233,32 @@ function renderResult() {
     if (paidPoint && (!freePoint || paidPoint.effective < freePoint.effective)) addTag(paidPoint, "送料別｜ポイント還元込最安");
     if (paidNoPoint && (!freeNoPoint || paidNoPoint.price < freeNoPoint.price)) addTag(paidNoPoint, "送料別｜ポイント還元含まず最安");
     for (const r of inRange) if (!merged.has(r.url)) merged.set(r.url, { row: r, tags: [] });
+    const sortBy = document.getElementById("sortBy").value;
     const display = [...merged.values()]
       .filter(({ tags }) => !cheapestOnly || tags.length)
-      .sort((a, b) => a.row.effective - b.row.effective);
+      .sort((a, b) => sortBy === "price" ? a.row.price - b.row.price
+        : sortBy === "point" ? b.row.point - a.row.point
+        : a.row.effective - b.row.effective);
     document.getElementById("priceCount").textContent = `（${display.length}件 / 全${data.rows.length}件）`;
     // 購入タイミングの金額も、絞り込み後の最安を基準に計算し直す。
     const campaignBase = freePoint || paidPoint;
     const campaignSaving = c && campaignBase ? Math.min(Math.floor(Math.floor(campaignBase.price / 1.1) * 0.04), 2000) : 0;
     const campaignEffective = campaignBase ? campaignBase.effective - campaignSaving : 0;
     const minEffective = display.length ? Math.min(...display.map(({ row }) => row.effective)) : 0;
-    const table = `<h2>検索結果（実質価格の安い順）</h2><div style="overflow-x:auto"><table>
+    const table = `<h2>検索結果（実質価格の安い順）</h2>${data.fetchedAt ? `<p class="note">価格取得: ${new Date(data.fetchedAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}（日本時間）。価格・ポイントは変動します。</p>` : ""}<div style="overflow-x:auto"><table>
       <colgroup><col style="width:88px"><col><col style="width:140px"><col style="width:100px"><col style="width:100px"><col style="width:134px"><col style="width:70px"><col style="width:250px"></colgroup>
-      <tr><th>商品</th><th>商品名</th><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料別</th><th>おすすめ購入日・キャンペーン</th></tr>` +
+      <caption class="sr-only">店舗別の実質価格比較</caption><tr><th scope="col">商品</th><th scope="col">商品名</th><th scope="col">店舗</th><th scope="col">本体価格</th><th scope="col">ポイント還元</th><th scope="col">実質価格</th><th scope="col">送料別</th><th scope="col">おすすめ購入日・キャンペーン</th></tr>` +
       display.map(({ row: r, tags }) => {
         const plan = campaignPlan(r.price); const s = plan.best ? plan.best.saving : 0;
         const chips = tags
           .map(t => `<span class="tag${t.startsWith("送料別") ? " red" : t.includes("還元込") ? " blue" : t.includes("含まず") ? " green" : ""}">${t}</span>`).join("");
         return `<tr>
-        <td>${r.image ? `<a href="${r.url}" rel="nofollow sponsored"><img src="${r.image}" alt="${esc(r.name)}" loading="lazy"></a>` : ""}</td>
+        <td>${r.image ? `<a href="${r.url}" rel="nofollow sponsored"><img src="${r.image}" alt="${esc(r.name)}" width="72" height="72" loading="lazy" decoding="async"></a>` : ""}</td>
         <td class="name"><a href="${r.url}" rel="nofollow sponsored" title="${esc(r.name)}">${esc(r.name)}</a><div>${chips}</div></td>
         <td class="seller"><a href="${r.url}" rel="nofollow sponsored">${esc(r.seller)}</a><span class="sub">${r.mallLabel || "Yahoo!ショッピング"}</span>${r.bonusRate ? `<span class="bonusTag">ボーナスストアPlus +${r.bonusRate}%対象</span>` : ""}</td>
         <td class="num">${r.price.toLocaleString()}円${r.premiumPrice && r.premiumPrice !== r.price ? `<span class="sub">プレミアム ${r.premiumPrice.toLocaleString()}円</span>` : ""}${r.discountedPrice ? `<span class="sub">割引 ${r.discountedPrice.toLocaleString()}円</span>` : ""}</td>
         <td class="num">${r.point.toLocaleString()}pt${r.pointTimes ? `<span class="sub">${r.pointTimes}倍</span>` : ""}${r.premiumPoint && r.premiumPoint !== r.point ? `<span class="sub">プレミアム ${r.premiumPoint.toLocaleString()}pt</span>` : ""}</td>
-        <td class="num"><span class="effBig">実質 ${r.effective.toLocaleString()}円</span><span class="diffSub">${r.effective === minEffective ? "最安" : `最安との差 +${(r.effective - minEffective).toLocaleString()}円`}</span>${r.bonusRate ? `<span class="todaySub">今日は約<strong>${r.effectiveWithBonusToday.toLocaleString()}円</strong><br>（+${r.bonusRate}%・要エントリー）</span>` : ""}</td>
+        <td class="num"><span class="effBig">実質 ${r.effective.toLocaleString()}円</span><span class="diffSub">${r.effective === minEffective ? "最安" : `最安との差 +${(r.effective - minEffective).toLocaleString()}円`}</span>${r.bonusRate ? `<span class="todaySub">今日は約<strong>${(r.effective - todaySavingOf(r, plan)).toLocaleString()}円</strong><br>（ボーナス+${r.bonusRate}%・カード決済込み・要エントリー）</span>` : ""}</td>
         <td style="white-space:nowrap">${r.shippingFree ? "" : '<span style="color:#c00;font-weight:bold">送料別</span>'}</td>
         <td class="num" style="text-align:left;white-space:normal">${campaignCell(r, plan)}</td></tr>`;
       }).join("") + "</table></div>";
@@ -250,19 +266,22 @@ function renderResult() {
     const bsLine = plan ? (data.bonusStore
       ? `<li><strong>ボーナスストアPlus（毎日）</strong>: 本日分の対象ストアを公式ページで確認済みです（+9%対象${data.bonusStore.counts.plus9}ストア／+4%対象${data.bonusStore.counts.plus4}ストア、家電・スマホ/パソコン・テレビ/オーディオ・ゲーム分）。タグの付いた店舗が対象で、今日買う場合の実質価格を表に表示しています${plan.bs.isExtra ? `。今日はさらに+2%（最大${plan.bs.extra.toLocaleString()}pt）、優良ストアならさらに+3%（最大${plan.bs.excellent.toLocaleString()}pt、各1注文3,000円以上）` : ""}。一部対象外商品があるため、最終確認は商品ページのBONUS表示でお願いします。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/bsplus/">公式ページ</a></li>`
       : `<li><strong>ボーナスストアPlus（毎日）</strong>: 対象ストアなら+4%（上限5,000pt/日）または+9%（上限10,000pt/日）で、この商品では<strong>${plan.bs.low.toLocaleString()}〜${plan.bs.high.toLocaleString()}pt</strong>${plan.bs.isExtra ? `。今日はさらに+2%（最大${plan.bs.extra.toLocaleString()}pt）、優良ストアならさらに+3%（最大${plan.bs.excellent.toLocaleString()}pt、各1注文3,000円以上）` : ""}。本日分の対象ストア判定が取得できていないため、リンク先の商品ページでBONUS表示をご確認ください。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/bsplus/">公式ページ</a></li>`) : "";
-    const campaign = plan ? `<div><p><strong>購入タイミング</strong>（最安行 ${campaignBase.price.toLocaleString()}円で試算。対象金額は税抜概算、要エントリー）</p><ul>` +
-      (plan.fest ? `<li><strong>超PayPay祭 12/18〜20</strong>: 対象ストアで期間中合計5,000円以上+4%・20,000円以上+7%（上限7,000pt）。この商品では最大<strong>${plan.fest.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.fest.saving).toLocaleString()}円。 <a href="https://shopping.yahoo.co.jp/promotion/sale/ppf/">公式ページ</a></li>` : "") +
+    const cardMaxBase = Math.min(Math.floor(Math.floor(campaignBase.price / 1.1) * 0.05), 5000);
+    const campaign = plan ? `<div><p><strong>購入タイミング</strong>（最安行 ${campaignBase.price.toLocaleString()}円で試算。対象金額は税抜概算、要エントリー。実質額はPayPayカード決済最大+5%込み）</p><ul>` +
+      (plan.fest ? `<li><strong>超PayPay祭 ${plan.fest.label}</strong>: 対象ストアで期間中合計5,000円以上+4%・20,000円以上+7%（上限7,000pt）。この商品では最大<strong>${plan.fest.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.fest.saving - cardMaxBase).toLocaleString()}円。 <a href="https://shopping.yahoo.co.jp/promotion/sale/ppf/">公式ページ</a></li>` : "") +
       bsLine +
-      (plan.five ? `<li><strong>5のつく日 ${plan.fmt(plan.five.date)}${plan.five.wait === 0 ? "（今日）" : `（あと${plan.five.wait}日）`}</strong>: +4%（上限2,000pt、PayPay系決済）で最大<strong>${plan.five.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.five.saving).toLocaleString()}円。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/5day/">公式ページ</a></li>` : "") +
+      (plan.five ? `<li><strong>5のつく日 ${plan.fmt(plan.five.date)}${plan.five.wait === 0 ? "（今日）" : `（あと${plan.five.wait}日）`}</strong>: +4%（上限2,000pt、PayPay系決済）で最大<strong>${plan.five.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.five.saving - cardMaxBase).toLocaleString()}円。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/5day/">公式ページ</a></li>` : "") +
       `</ul><p class="note">キャンペーンは併用できる場合がありますが、対象ストア・エントリー・支払い方法・上限の条件で変わります。価格変動・在庫切れのリスクと比べてご判断ください。</p></div>` : "";
     const amazon = data.amazonUrl ? `<p style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start"><span style="display:inline-block;vertical-align:top"><a href="${data.amazonUrl}" rel="nofollow sponsored" style="display:inline-block;padding:10px 16px;border:1px solid #d97706;border-radius:8px;background:#fff7e6;color:#7c4a03;font-weight:bold;text-decoration:none">Amazonで価格を確認する</a> <span class="sub">Amazonは価格データ未取得のため、検索リンクのみ表示しています</span></span> <a href="https://jp.mercari.com/search?afid=7377776982&keyword=${encodeURIComponent(document.getElementById('q').value.trim())}&item_condition_id=1" rel="nofollow sponsored" target="_blank" style="display:inline-block;padding:10px 16px;border:1px solid #4dc9ff;border-radius:8px;background:#eaf7ff;color:#00658f;font-weight:bold;text-decoration:none">メルカリで未使用品を検索</a></p>` : "";
     
     const related = (data.related && data.related.length) ? `<div style="margin-top:20px"><p><strong>関連商品</strong> <span class="tag">PR</span></p><div class="room-grid">` +
-      data.related.map(r => `<div class="room-item"><a href="${r.url}" rel="nofollow sponsored" target="_blank">${r.image ? `<img src="${r.image}" alt="" loading="lazy">` : ""}<div class="rname">${esc(r.name)}</div><div class="rprice">実質 ${r.effective.toLocaleString()}円</div><div class="rnote">${esc(r.seller)}／本体 ${r.price.toLocaleString()}円${r.shippingFree ? "・送料無料" : "・送料別"}</div></a></div>`).join("") +
+      data.related.map(r => `<div class="room-item"><a href="${r.url}" rel="nofollow sponsored" target="_blank">${r.image ? `<img src="${r.image}" alt="${esc(r.name)}" loading="lazy" decoding="async">` : ""}<div class="rname">${esc(r.name)}</div><div class="rprice">実質 ${r.effective.toLocaleString()}円</div><div class="rnote">${esc(r.seller)}／本体 ${r.price.toLocaleString()}円${r.shippingFree ? "・送料無料" : "・送料別"}</div></a></div>`).join("") +
       `</div><p class="note">関連商品は検索語に近い商品の広告表示です。価格・ポイント還元は表示時点の見込みです。</p></div>` : "";
     box.innerHTML = display.length ? amazon + table + campaign + related : amazon + "<p>該当する商品が見つかりませんでした。型番・JANコード・商品名を変えてお試しください。</p>";
 }
 document.getElementById("cheapestOnly").addEventListener("change", renderResult);
+document.getElementById("freeOnly").addEventListener("change", renderResult);
+document.getElementById("sortBy").addEventListener("change", renderResult);
 document.getElementById("minPrice").addEventListener("input", (e) => {
   if (e.target.value) document.getElementById("minRange").value = e.target.value;
   renderResult();
@@ -322,7 +341,9 @@ document.getElementById('watchBtn').addEventListener('click', async () => {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC) });
     const r = await fetch('https://ec-price-search.blacksugar0331.workers.dev/watch', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ subscription: sub.toJSON(), query: q, name: q })
+      body: JSON.stringify({ subscription: sub.toJSON(), query: q, name: q,
+        effective: (window._data && window._data.rows && window._data.rows.length)
+          ? Math.min(...window._data.rows.filter(r => r.shippingFree).map(r => r.effective).concat(window._data.rows.map(r => r.effective))) : null })
     });
     const data = await r.json();
     if (!r.ok) throw new Error(data.error || r.status);
@@ -338,9 +359,20 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   if (!q) return;
   const box = document.getElementById('result');
   box.innerHTML = '<p>検索中…</p>';
+  const btn = e.target.querySelector('button[type=submit]');
+  if (btn) btn.disabled = true;
+  history.replaceState(null, '', location.pathname + '?q=' + encodeURIComponent(q));
+  document.title = q + ' の実質価格比較 | ポイ活買い時ラボ';
   try {
-    const res = await fetch('https://ec-price-search.blacksugar0331.workers.dev/search?q=' + encodeURIComponent(q));
+    const hist = JSON.parse(localStorage.getItem('searchHistory') || '[]').filter(x => x !== q);
+    hist.unshift(q); localStorage.setItem('searchHistory', JSON.stringify(hist.slice(0, 8)));
+    renderHistory();
+  } catch (err) {}
+  try {
+    const res = await fetch('https://ec-price-search.blacksugar0331.workers.dev/search?q=' + encodeURIComponent(q),
+      { signal: AbortSignal.timeout(20000) });
     const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || data.error || res.status);
     window._data = data;
     if (data.rows && data.rows.length) {
       const prices = data.rows.map(r => r.price).sort((a,b)=>a-b);
@@ -356,8 +388,25 @@ document.getElementById('f').addEventListener('submit', async (e) => {
       }).join(' ');
     }
     renderResult();
-  } catch (err) { box.innerHTML = '<p>検索に失敗しました: ' + err.message + '</p>'; }
+  } catch (err) {
+    box.innerHTML = '<p>検索に失敗しました: ' + esc(err.message) + '</p><p><button type="button" onclick="document.getElementById(\'f\').requestSubmit()">もう一度検索する</button></p>';
+  } finally { if (btn) btn.disabled = false; }
 });
+function renderHistory() {
+  try {
+    const hist = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+    const row = document.getElementById('historyRow');
+    if (!hist.length) { row.style.display = 'none'; return; }
+    row.style.display = '';
+    document.getElementById('historyChips').innerHTML = hist.map(h =>
+      `<button type="button" class="histChip" data-q="${esc(h)}">${esc(h)}</button>`).join(' ');
+    for (const chip of document.querySelectorAll('.histChip')) chip.addEventListener('click', () => {
+      document.getElementById('q').value = chip.dataset.q;
+      document.getElementById('f').requestSubmit();
+    });
+  } catch (err) {}
+}
+renderHistory();
 </script>
 <script>
 const _q = new URLSearchParams(location.search).get('q');
@@ -376,6 +425,10 @@ if (_q) { document.getElementById('q').value = _q; document.getElementById('f').
 </section><section class="card room"><h2>楽天ROOMで紹介中の商品</h2><p>楽天市場で買うならこちら。ROOMに投稿した商品をそのまま掲載しています。価格は各商品の投稿時点のもので、変動する場合があります。ポイント還元込みの価格と送料はリンク先でご確認ください。</p><div class="room-grid"><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406956526121" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/nature-remo/cabinet/10926655/10926736/imgrc0084435167.jpg" alt="Nature Remo 3" loading="lazy"><div class="rname">Nature Remo 3</div><div class="rprice">9,980円</div><div class="rnote">家電のリモコンをスマホに集約し、センサーで自動化まで組めるスマートリモコン。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406957029153" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/anker/cabinet/737powerbank.jpg" alt="Anker 737 Power Bank (PowerCore 24K)" loading="lazy"><div class="rname">Anker 737 Power Bank (PowerCore 24K)</div><div class="rprice">15,990円</div><div class="rnote">24000mAh・最大140WでノートPCも充電できる、表示付き大容量バッテリー。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406957566360" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/nothingagent/cabinet/10771168/imgrc0122792649.jpg" alt="Nothing Ear (a)" loading="lazy"><div class="rname">Nothing Ear (a)</div><div class="rprice">12,800円</div><div class="rnote">スケルトンデザインに45dBノイキャンとLDACを備えた完全ワイヤレスイヤホン。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406767506140" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/switchbot/cabinet/09377790/ptc5mp/amazon/imgrc0079796113.jpg" alt="SwitchBot 見守りカメラ Plus 5MP" loading="lazy"><div class="rname">SwitchBot 見守りカメラ Plus 5MP</div><div class="rprice">7,980円</div><div class="rnote">500万画素・自動追跡でペットや子どもの様子を確認。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406767885349" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/machinoomise/cabinet/thumb/261119/imgrc0110548066.jpg" alt="CIO SMARTCOBY Pro SLIM 10000mAh" loading="lazy"><div class="rname">CIO SMARTCOBY Pro SLIM 10000mAh</div><div class="rprice">4,818円</div><div class="rnote">厚さ16mmの薄型で3ポート同時充電に対応。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406768312357" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/anker/cabinet/listing/product/a3035/a3035_sub_2.jpg" alt="Anker Soundcore Space One" loading="lazy"><div class="rname">Anker Soundcore Space One</div><div class="rprice">10,990円</div><div class="rnote">ノイキャンとLDACハイレゾ対応、最大55時間再生。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406738472195" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/r-kojima/cabinet/n0000001262/4894240167311_1.jpg" alt="ESR MagSafe対応 3in1 ワイヤレス充電スタンド" loading="lazy"><div class="rname">ESR MagSafe対応 3in1 ワイヤレス充電スタンド</div><div class="rprice">9,900円</div><div class="rnote">iPhone・Apple Watch・AirPodsをまとめて充電。配線が減ります。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406737284416" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/anker/cabinet/tmb/a2/a2669_normal.jpg" alt="Anker Prime Wall Charger 67W GaN" loading="lazy"><div class="rname">Anker Prime Wall Charger 67W GaN</div><div class="rprice">8,490円</div><div class="rnote">3ポートでノートPCもスマホも同時に急速充電。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406738668184" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/anker/cabinet/tmb/a1/a1664_normal.jpg" alt="Anker MagGo Power Bank 10000mAh Qi2" loading="lazy"><div class="rname">Anker MagGo Power Bank 10000mAh Qi2</div><div class="rprice">9,990円</div><div class="rnote">MagSafe対応で貼り付けてワイヤレス充電できる薄型モデル。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406738711321" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/anker/cabinet/tmb/a1/a1637_normal.jpg" alt="Anker Fusion Power Bank 10000mAh 30W" loading="lazy"><div class="rname">Anker Fusion Power Bank 10000mAh 30W</div><div class="rprice">8,990円</div><div class="rnote">USB-Cケーブル内蔵で、これ1台で充電まわりが完結。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739512367" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/ugreen-gear/cabinet/10122288/35530-2.jpg" alt="UGREEN Nexode 充電器 65W" loading="lazy"><div class="rname">UGREEN Nexode 充電器 65W</div><div class="rprice">6,980円</div><div class="rnote">GaN採用の小型65W。デスクと外出先の両方に。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406738771135" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/logicool/cabinet/prd/mice/mx2300cr/mx2300cr_n.jpg" alt="Logicool MX MASTER 3S" loading="lazy"><div class="rname">Logicool MX MASTER 3S</div><div class="rprice">14,560円</div><div class="rnote">静音クリックと高速スクロールで作業が快適に。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406738816298" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/logicool/cabinet/prd/kb/kx800sgr/kx800sgr_r.jpg" alt="Logicool MX KEYS S" loading="lazy"><div class="rname">Logicool MX KEYS S</div><div class="rprice">19,800円</div><div class="rnote">打鍵感とバックライトでデスク周りが整います。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739106822" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/keychron/cabinet/13467199/imgrc0114526320.jpg" alt="Keychron B1 Pro" loading="lazy"><div class="rname">Keychron B1 Pro</div><div class="rprice">7,920円〜</div><div class="rnote">薄型ワイヤレスキーボード。持ち運びにも。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739139356" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/keychron/cabinet/item-images/13703340/13703341/imgrc0120458629.jpg" alt="Keychron Nape Pro" loading="lazy"><div class="rname">Keychron Nape Pro</div><div class="rprice">12,650円</div><div class="rnote">トラックボール一体型で省スペースな操作感。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739179361" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/benq-directshop/cabinet/07271353/screenbar-1.jpg" alt="BenQ ScreenBar モニターライト" loading="lazy"><div class="rname">BenQ ScreenBar モニターライト</div><div class="rprice">17,550円</div><div class="rnote">モニター上に置くだけ。手元だけ明るく照らします。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739219223" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/r-kojima/cabinet/n0000000490/9760092474523_1.jpg" alt="Elgato Stream Deck MK.2" loading="lazy"><div class="rname">Elgato Stream Deck MK.2</div><div class="rprice">24,180円</div><div class="rnote">ショートカットをボタン化して作業効率アップ。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739017307" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/anker/cabinet/tmb/a8/a8383_normal.jpg" alt="Anker USB-C ハブ 8-in-1" loading="lazy"><div class="rname">Anker USB-C ハブ 8-in-1</div><div class="rprice">6,990円</div><div class="rnote">HDMI・USB・SDカードを1台に集約。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406738569294" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/switchbot/cabinet/09377790/09563522/imgrc0078660079.jpg" alt="SwitchBot ハブ2" loading="lazy"><div class="rname">SwitchBot ハブ2</div><div class="rprice">9,980円</div><div class="rnote">エアコンや照明をスマホ・音声で操作できる中核。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739051155" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/switchbot/cabinet/10069132/imgrc0109640067.jpg" alt="SwitchBot カーテン 第3世代" loading="lazy"><div class="rname">SwitchBot カーテン 第3世代</div><div class="rprice">8,980円</div><div class="rnote">後付けでカーテンを自動開閉。朝が変わります。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739620122" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/switchbot/cabinet/09377790/kitamazon/10224417/imgrc0078616959.jpg" alt="SwitchBot スマートロック プロ" loading="lazy"><div class="rname">SwitchBot スマートロック プロ</div><div class="rprice">17,980円</div><div class="rnote">鍵を持ち歩かず解錠できる後付けスマートロック。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739468242" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/trendcapsule/cabinet/imgrc0222097952.jpg" alt="Amazon Echo Dot 第5世代" loading="lazy"><div class="rname">Amazon Echo Dot 第5世代</div><div class="rprice">8,400円</div><div class="rnote">音声操作の入口に。スマートホーム連携も。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739684334" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/trend-line-store/cabinet/imgrc0134153222.jpg" alt="Anker Eufy X10 Pro Omni" loading="lazy"><div class="rname">Anker Eufy X10 Pro Omni</div><div class="rprice">49,800円</div><div class="rnote">吸引と水拭きを自動化するロボット掃除機。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406738874110" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/a-price/cabinet/pics/1213/4548736171763.jpg" alt="ソニー WF-1000XM6" loading="lazy"><div class="rname">ソニー WF-1000XM6</div><div class="rprice">39,300円〜</div><div class="rnote">ノイズキャンセリング完全ワイヤレスの上位モデル。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406719151702" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/auc-worldichi/cabinet/7/4548736132566.jpg" alt="ソニー WH-1000XM5" loading="lazy"><div class="rname">ソニー WH-1000XM5</div><div class="rprice">34,200円</div><div class="rnote">ノイズキャンセリング性能で評価の高いヘッドホン。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406719309180" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/rakutenmobile-store/cabinet/item/apple-rm2509012/main_2606.jpg" alt="Apple AirPods Pro 3" loading="lazy"><div class="rname">Apple AirPods Pro 3</div><div class="rprice">42,799円</div><div class="rnote">アクティブノイズキャンセリング搭載。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739568129" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/alice00/cabinet/4dank6005-00_0.jpg" alt="Anker Soundcore Liberty 4 Pro" loading="lazy"><div class="rname">Anker Soundcore Liberty 4 Pro</div><div class="rprice">15,900円</div><div class="rnote">コスパの高いノイキャン完全ワイヤレス。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739268813" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/aftershokz-official/cabinet/10954793/imgrc0129001009.jpg" alt="Shokz OpenRun Pro 2" loading="lazy"><div class="rname">Shokz OpenRun Pro 2</div><div class="rprice">27,880円</div><div class="rnote">耳を塞がない骨伝導。運動・作業中に。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739359154" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/e-earphone/cabinet/jbl/jbl-flip7-topimage.jpg" alt="JBL FLIP 7" loading="lazy"><div class="rname">JBL FLIP 7</div><div class="rprice">16,390円</div><div class="rnote">防水ポータブルスピーカー。アウトドアにも。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406718963324" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/dyson/cabinet/product/sv46ff2/sv46ff2_outlet.jpg" alt="ダイソン Dyson V12 Detect Slim Fluffy（アウトレット品）" loading="lazy"><div class="rname">ダイソン Dyson V12 Detect Slim Fluffy（アウトレット品）</div><div class="rprice">49,800円</div><div class="rnote">軽量コードレスでレーザー搭載。アウトレット品です。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406719672558" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/rikusyouya/cabinet/08377797/08578380/09512402/imgrc0086922993.jpg" alt="アイロボット ルンバ j7" loading="lazy"><div class="rname">アイロボット ルンバ j7</div><div class="rprice">49,700円</div><div class="rnote">マッピングと障害物回避を備えたロボット掃除機。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406738912370" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/akindo/cabinet/l38/k11a-bk.jpg" alt="BALMUDA The Toaster K11A-BK" loading="lazy"><div class="rname">BALMUDA The Toaster K11A-BK</div><div class="rprice">27,980円</div><div class="rnote">スチームで焼き上げる人気トースター。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406719499233" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/book/cabinet/8495/4902370548495.jpg" alt="Nintendo Switch（有機ELモデル）" loading="lazy"><div class="rname">Nintendo Switch（有機ELモデル）</div><div class="rprice">47,979円</div><div class="rnote">7インチ有機ELディスプレイ搭載モデル。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406738968125" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/auc-worldichi/cabinet/11/0840268942847.jpg" alt="Kindle Paperwhite 16GB" loading="lazy"><div class="rname">Kindle Paperwhite 16GB</div><div class="rprice">27,200円</div><div class="rnote">目に優しい電子ペーパーで読書専用に。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739428247" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/auc-worldichi/cabinet/9/4549995504460.jpg" alt="Apple Pencil Pro" loading="lazy"><div class="rname">Apple Pencil Pro</div><div class="rprice">19,780円</div><div class="rnote">iPadでのメモ・描画が捗るスタイラス。</div></a></div><div class="room-item"><a href="https://room.rakuten.co.jp/room_397860a906/1700406739329794" target="_blank" rel="noopener sponsored"><img src="https://tshop.r10s.jp/dji-shop/cabinet/thum/6941565969873_t2506.jpg" alt="DJI Osmo Pocket 3" loading="lazy"><div class="rname">DJI Osmo Pocket 3</div><div class="rprice">57,800円</div><div class="rnote">ジンバル搭載の小型4Kカメラ。Vlogに。</div></a></div></div><p><a class="room-link" href="https://room.rakuten.co.jp/room_397860a906/items" target="_blank" rel="noopener sponsored">楽天ROOMで見る</a></p></section><section class="card"><h2>順位付けの方法と前提</h2>
 <p>実質価格は「本体価格 − ポイント還元」で計算し、ポイントは1ポイント=1円で換算しています。期間限定ポイントには有効期限があるため、使い切れない場合は実質負担額が上がります。プレミアム会員向けポイントは実質価格に含めず、参考表示のみです。5のつく日・超PayPay祭・ボーナスストアPlus等のキャンペーン上乗せは実質価格本体には含めず、「おすすめ購入日」「今日は約◯円」として別に表示する見込み額です（要エントリー等の条件があります）。中古品・箱不良・訳あり品・ジャンク品・開封済品・アウトレット品・ふるさと納税は除外しています。ケース等のアクセサリは除外していないため、価格帯フィルタで絞り込んでください。送料金額と店舗クーポンは取得できないため、送料別の店舗は実質価格に送料を含みません。Amazonは価格データ未取得のため検索リンクのみ表示しています。楽天ROOM掲載商品の価格は投稿時点のものです。エアコンなど工事費が別途かかる商品は、リンク先でご確認ください。</p>
 </section><p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。</p>
+<section class="card"><h2>よくある質問</h2><h3>実質価格とは何ですか</h3><p>本体価格からポイント還元（1ポイント=1円換算）を差し引いた金額です。送料の金額と店舗クーポンは取得できないため、送料別の店舗は実質価格に送料を含みません。</p><h3>おすすめ購入日はどう決まりますか</h3><p>5のつく日・超PayPay祭・ボーナスストアPlusの上乗せ見込みを店舗ごとに試算し、実質価格が最も下がる日を表示します。対象ストアが未確定のキャンペーンは推測で計算せず、詳細未確定と表示します。</p><h3>お得になったら通知する機能はどう使いますか</h3><p>商品を検索して「この商品がお得になったら通知する」を押し、通知を許可してください。iPhone・iPadでは先にホーム画面へ追加し、そのアイコンから開く必要があります。</p></section>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "実質価格とは何ですか", "acceptedAnswer": {"@type": "Answer", "text": "本体価格からポイント還元（1ポイント=1円換算）を差し引いた金額です。送料の金額と店舗クーポンは取得できないため、送料別の店舗は実質価格に送料を含みません。"}}, {"@type": "Question", "name": "おすすめ購入日はどう決まりますか", "acceptedAnswer": {"@type": "Answer", "text": "5のつく日・超PayPay祭・ボーナスストアPlusの上乗せ見込みを店舗ごとに試算し、実質価格が最も下がる日を表示します。対象ストアが未確定のキャンペーンは推測で計算せず、詳細未確定と表示します。"}}, {"@type": "Question", "name": "お得になったら通知する機能はどう使いますか", "acceptedAnswer": {"@type": "Answer", "text": "商品を検索して「この商品がお得になったら通知する」を押し、通知を許可してください。iPhone・iPadでは先にホーム画面へ追加し、そのアイコンから開く必要があります。"}}]}</script>
+<nav class="card"><h2>キャンペーン解説</h2><p><a href="campaign/5day.html">5のつく日</a>／<a href="campaign/paypay-fes.html">超PayPay祭</a>／<a href="campaign/bonus-store-plus.html">ボーナスストアPlus</a></p>
+<h2>人気商品の実質価格</h2><p><a href="item/dyson-v12.html">ダイソン V12</a>／<a href="item/wf-1000xm6.html">WF-1000XM6</a>／<a href="item/wh-1000xm5.html">WH-1000XM5</a>／<a href="item/airpods-pro-3.html">AirPods Pro 3</a>／<a href="item/iphone-16-pro-256gb.html">iPhone 16 Pro 256GB</a>／<a href="item/galaxy-z-fold7.html">Galaxy Z Fold7</a>／<a href="item/switch-oled.html">Switch 有機EL</a>／<a href="item/roomba-j7.html">ルンバ j7</a>／<a href="item/mx-master-3s.html">MX MASTER 3S</a>／<a href="item/kindle-paperwhite.html">Kindle Paperwhite</a></p></nav>
 <p class="note" style="font-weight:bold">価格・ポイント還元・キャンペーン条件等の情報が正しいかどうかは、必ずリンク先の販売ページで確認してから購入してください。</p>
 <script>
 (function(){
@@ -385,6 +438,8 @@ if (_q) { document.getElementById('q').value = _q; document.getElementById('f').
     document.getElementById('shareX').href='https://twitter.com/intent/tweet?text='+t+'&url='+u;
     document.getElementById('shareLine').href='https://social-plugins.line.me/lineit/share?url='+u; }
   document.getElementById('q').addEventListener('input',upd); upd();
+  if (navigator.share) { var nb=document.getElementById('shareNative'); nb.style.display='';
+    nb.addEventListener('click',function(){ navigator.share({title:shareText(),text:shareText(),url:shareUrl()}).catch(function(){}); }); }
   document.getElementById('shareCopy').addEventListener('click',async function(){
     try{ await navigator.clipboard.writeText(shareUrl()); document.getElementById('shareMsg').textContent='コピーしました'; }
     catch(e){ document.getElementById('shareMsg').textContent=shareUrl(); } });
