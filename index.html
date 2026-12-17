@@ -106,6 +106,8 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 <p class="note">実質価格で一番お得なタイミング</p>
 <form id="f"><input id="q" placeholder="型番・JANコード・商品名" aria-label="検索語"><button type="submit">検索</button></form>
 <p><button id="watchBtn" type="button">この商品がお得になったら通知する</button> <span id="watchMsg" class="note"></span></p>
+<p id="shareRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><span class="note">この検索結果を共有:</span> <a id="shareX" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #111;border-radius:8px;background:#111;color:#fff;font-weight:bold;text-decoration:none">Xで共有</a> <a id="shareLine" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #06c755;border-radius:8px;background:#06c755;color:#fff;font-weight:bold;text-decoration:none">LINEで共有</a> <button id="shareCopy" type="button" style="padding:8px 14px;border:1px solid #888;border-radius:8px;background:#fff;font-weight:bold;cursor:pointer">リンクをコピー</button> <span id="shareMsg" class="note"></span></p>
+
 <div id="priceButtons"></div>
 <p>価格帯 <input id="minPrice" type="number" placeholder="下限" style="width:110px"> 〜 <input id="maxPrice" type="number" placeholder="上限" style="width:110px"> <button id="clearPrice" type="button">クリア</button> <span id="priceCount" class="note"></span></p>
 <p><input id="minRange" type="range" min="0" max="100000" value="0"> <input id="maxRange" type="range" min="0" max="100000" value="100000"></p>
@@ -370,5 +372,18 @@ if (_q) { document.getElementById('q').value = _q; document.getElementById('f').
 <p>実質価格は「本体価格 − ポイント還元」で計算し、ポイントは1ポイント=1円で換算しています。期間限定ポイントには有効期限があるため、使い切れない場合は実質負担額が上がります。プレミアム会員向けポイントは実質価格に含めず、参考表示のみです。5のつく日・超PayPay祭・ボーナスストアPlus等のキャンペーン上乗せは実質価格本体には含めず、「おすすめ購入日」「今日は約◯円」として別に表示する見込み額です（要エントリー等の条件があります）。中古品・箱不良・訳あり品・ジャンク品・開封済品・アウトレット品・ふるさと納税は除外しています。ケース等のアクセサリは除外していないため、価格帯フィルタで絞り込んでください。送料金額と店舗クーポンは取得できないため、送料別の店舗は実質価格に送料を含みません。Amazonは価格データ未取得のため検索リンクのみ表示しています。楽天ROOM掲載商品の価格は投稿時点のものです。エアコンなど工事費が別途かかる商品は、リンク先でご確認ください。</p>
 </section><p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。</p>
 <p class="note" style="font-weight:bold">価格・ポイント還元・キャンペーン条件等の情報が正しいかどうかは、必ずリンク先の販売ページで確認してから購入してください。</p>
+<script>
+(function(){
+  function shareUrl(){ var q=document.getElementById('q').value.trim(); var base=location.origin+location.pathname; return q? base+'?q='+encodeURIComponent(q) : base; }
+  function shareText(){ var q=document.getElementById('q').value.trim(); return q? q+' の実質価格と買い時をポイ活買い時ラボで比較' : 'ポイ活買い時ラボ｜実質価格で一番お得なタイミング'; }
+  function upd(){ var u=encodeURIComponent(shareUrl()), t=encodeURIComponent(shareText());
+    document.getElementById('shareX').href='https://twitter.com/intent/tweet?text='+t+'&url='+u;
+    document.getElementById('shareLine').href='https://social-plugins.line.me/lineit/share?url='+u; }
+  document.getElementById('q').addEventListener('input',upd); upd();
+  document.getElementById('shareCopy').addEventListener('click',async function(){
+    try{ await navigator.clipboard.writeText(shareUrl()); document.getElementById('shareMsg').textContent='コピーしました'; }
+    catch(e){ document.getElementById('shareMsg').textContent=shareUrl(); } });
+})();
+</script>
 </body>
 </html>

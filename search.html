@@ -102,6 +102,8 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 <p class="note">実質価格で一番お得なタイミング</p>
 <form id="f"><input id="q" placeholder="型番・JANコード・商品名" aria-label="検索語"><button type="submit">検索</button></form>
 <p><button id="watchBtn" type="button">この商品がお得になったら通知する</button> <span id="watchMsg" class="note"></span></p>
+<p id="shareRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><span class="note">この検索結果を共有:</span> <a id="shareX" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #111;border-radius:8px;background:#111;color:#fff;font-weight:bold;text-decoration:none">Xで共有</a> <a id="shareLine" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #06c755;border-radius:8px;background:#06c755;color:#fff;font-weight:bold;text-decoration:none">LINEで共有</a> <button id="shareCopy" type="button" style="padding:8px 14px;border:1px solid #888;border-radius:8px;background:#fff;font-weight:bold;cursor:pointer">リンクをコピー</button> <span id="shareMsg" class="note"></span></p>
+
 <div id="priceButtons"></div>
 <p>価格帯 <input id="minPrice" type="number" placeholder="下限" style="width:110px"> 〜 <input id="maxPrice" type="number" placeholder="上限" style="width:110px"> <button id="clearPrice" type="button">クリア</button> <span id="priceCount" class="note"></span></p>
 <p><input id="minRange" type="range" min="0" max="100000" value="0"> <input id="maxRange" type="range" min="0" max="100000" value="100000"></p>
@@ -353,6 +355,19 @@ const _q = new URLSearchParams(location.search).get('q');
 if (_q) { document.getElementById('q').value = _q; document.getElementById('f').requestSubmit(); }
 </script>
 <p class="note" style="font-weight:bold">価格・ポイント還元・キャンペーン条件等の情報が正しいかどうかは、必ずリンク先の販売ページで確認してから購入してください。</p>
+<script>
+(function(){
+  function shareUrl(){ var q=document.getElementById('q').value.trim(); var base=location.origin+location.pathname; return q? base+'?q='+encodeURIComponent(q) : base; }
+  function shareText(){ var q=document.getElementById('q').value.trim(); return q? q+' の実質価格と買い時をポイ活買い時ラボで比較' : 'ポイ活買い時ラボ｜実質価格で一番お得なタイミング'; }
+  function upd(){ var u=encodeURIComponent(shareUrl()), t=encodeURIComponent(shareText());
+    document.getElementById('shareX').href='https://twitter.com/intent/tweet?text='+t+'&url='+u;
+    document.getElementById('shareLine').href='https://social-plugins.line.me/lineit/share?url='+u; }
+  document.getElementById('q').addEventListener('input',upd); upd();
+  document.getElementById('shareCopy').addEventListener('click',async function(){
+    try{ await navigator.clipboard.writeText(shareUrl()); document.getElementById('shareMsg').textContent='コピーしました'; }
+    catch(e){ document.getElementById('shareMsg').textContent=shareUrl(); } });
+})();
+</script>
 </body>
 
 </html>
