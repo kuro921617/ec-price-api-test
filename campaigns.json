@@ -73,10 +73,10 @@
    "schedule": "2026年12月18日0:00〜12月20日25:59",
    "rate_percent": 7,
    "cap_points": 7000,
-   "conditions": "要エントリー、対象ストア限定。期間中合計5,000円以上で+4%、20,000円以上で+7%。上限7,000円相当/期間。対象金額は税抜・クーポン適用後。",
+   "conditions": "要エントリー、BONUSアイコン付き商品限定（一部対象外あり）。商品検索APIでは判定不可。期間中合計5,000円以上で+4%、20,000円以上で+7%。上限7,000円相当/期間。対象金額は税抜・クーポン適用後。",
    "entry_required": true,
    "source_url": "https://shopping.yahoo.co.jp/promotion/sale/ppf/",
-   "verified_at": "2026-12-16"
+   "verified_at": "2026-12-18"
   },
   {
    "id": "yahoo-bonus-store-plus",

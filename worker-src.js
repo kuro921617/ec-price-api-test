@@ -248,6 +248,9 @@ function annotateBonus(rows, bonusData) {
   return rows;
 }
 
+// 2026-12-18確認: 超PayPay祭の対象は店舗ではなくBONUSアイコン付き商品で、
+// 商品検索APIに判定フィールドがなく対象ストア一覧APIも空を返すため判定不可。
+// 将来の店舗方式キャンペーンに備え取得処理は残すが、空の間はfestTarget=null（未確認）で安全側に倒す。
 async function loadFestStores(env) {
   if (!env.WATCH_KV) return null;
   const today = jstDateKey();
