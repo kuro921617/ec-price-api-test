@@ -121,7 +121,7 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 <div id="result" aria-live="polite"></div>
 <script>
 // キャンペーン計算（2026-12-16 公式ページ確認）
-// 5のつく日: +4% 上限2,000pt / 超PayPay祭 2026-12-18〜20: 合計5,000円以上+4%・20,000円以上+7% 上限7,000pt BONUSアイコン付き商品限定（APIでは判定不可のため対象か未確認として表示）
+// 5のつく日: +4% 上限2,000pt / 超PayPay祭 2026-12-18〜20: 合計5,000円以上+4%・20,000円以上+7% 上限7,000pt BONUSアイコン付き商品限定（商品ページのポイント内訳でWorkerが対象判定）
 // ボーナスストアPlus: 毎日 対象ストアで+4%(上限5,000pt/日)または+9%(上限10,000pt/日)。対象ストアは日替わりでAPIでは判定できないため条件付き表示。
 // さらに+2%・優良ストア+3% は2026年12月は3・8・10・16・23・29日、各上限5,000pt、1注文3,000円以上。
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -177,7 +177,9 @@ function campaignCell(r, plan) {
   boxes.push({ label: "今日", eff: r.effective - todaySaving, lines: today });
   // 超PayPay祭
   if (plan.fest && r.festTarget === true && plan.fest.rate) {
-    boxes.push({ label: plan.fest.label, eff: r.effective - plan.fest.saving - cardMax, lines: [`超PayPay祭 <strong>+${plan.fest.saving.toLocaleString()}pt</strong>（合計${plan.fest.rate === 7 ? "2万円" : "5,000円"}以上）`] });
+    boxes.push({ label: plan.fest.label, eff: r.effective - plan.fest.saving - cardMax, lines: [`超PayPay祭 BONUS対象 <strong>+${plan.fest.saving.toLocaleString()}pt</strong>（合計${plan.fest.rate === 7 ? "2万円" : "5,000円"}以上・要エントリー）`] });
+  } else if (plan.fest && r.festTarget === false) {
+    boxes.push({ label: plan.fest.label, lines: [`超PayPay祭 <span class="note">対象外（BONUS表示なし）</span>`] });
   } else if (plan.fest) {
     boxes.push({ label: "オトクチャンス日 " + plan.fest.label, lines: [`超PayPay祭 <span class="note">BONUS商品のみ対象・対象か未確認${plan.fest.saving ? `（対象なら最大+${plan.fest.saving.toLocaleString()}pt）` : ""}</span>`] });
   }
@@ -193,7 +195,7 @@ function campaignCell(r, plan) {
     const i = boxes.findIndex(b => b.label === dup);
     if (i >= 0) boxes.splice(i, 1);
   }
-  const head = best ? `<div class="dayBox bestBox"><strong>おすすめ ${plan.fmt(best.date)}・${best.name}</strong><span class="effBig">実質 約${(r.effective - best.saving - pct(5, 5000)).toLocaleString()}円</span></div>` : "";
+  const head = best ? `<div class="dayBox bestBox"><strong>おすすめ ${plan.fmt(best.date)}・${best.name}${best.name === "超PayPay祭" ? " BONUS対象" : ""}</strong><span class="effBig">実質 約${(r.effective - best.saving - pct(5, 5000)).toLocaleString()}円</span></div>` : "";
   return head + boxes.map(b => `<div class="dayBox"><div class="dayLabel">${b.label}${b.eff != null ? `　実質 約${b.eff.toLocaleString()}円` : ""}</div>${b.lines.map(l => `<div>${l}</div>`).join("")}</div>`).join("");
 }
 function renderResult() {
@@ -263,7 +265,7 @@ function renderResult() {
       : `<li><strong>ボーナスストアPlus（毎日）</strong>: 対象ストアなら+4%（上限5,000pt/日）または+9%（上限10,000pt/日）で、この商品では<strong>${plan.bs.low.toLocaleString()}〜${plan.bs.high.toLocaleString()}pt</strong>${plan.bs.isExtra ? `。今日はさらに+2%（最大${plan.bs.extra.toLocaleString()}pt）、優良ストアならさらに+3%（最大${plan.bs.excellent.toLocaleString()}pt、各1注文3,000円以上）` : ""}。本日分の対象ストア判定が取得できていないため、リンク先の商品ページでBONUS表示をご確認ください。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/bsplus/">公式ページ</a></li>`) : "";
     const cardMaxBase = Math.min(Math.floor(Math.floor(campaignBase.price / 1.1) * 0.05), 5000);
     const campaign = plan ? `<div><p><strong>購入タイミング</strong>（最安行 ${campaignBase.price.toLocaleString()}円で試算。対象金額は税抜概算、要エントリー。実質額はPayPayカード決済最大+5%込み）</p><ul>` +
-      (plan.fest ? `<li><strong>超PayPay祭 ${plan.fest.label}</strong>: BONUSアイコン付き商品が対象で、期間中合計5,000円以上+4%・20,000円以上+7%（上限7,000pt、要エントリー）。当サイトでは対象商品かどうか判定できないため実質価格には含めていません。対象だった場合は最大<strong>${plan.fest.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.fest.saving - cardMaxBase).toLocaleString()}円です。リンク先の商品ページでBONUS表示をご確認ください。 <a href="https://shopping.yahoo.co.jp/promotion/sale/ppf/">公式ページ</a></li>` : "") +
+      (plan.fest ? `<li><strong>超PayPay祭 ${plan.fest.label}</strong>: BONUSアイコン付き商品が対象で、期間中合計5,000円以上+4%・20,000円以上+7%（上限7,000pt、要エントリー）。${campaignBase.festTarget === true ? `最安行は商品ページで<strong>BONUS対象を確認済み</strong>です。最大<strong>${plan.fest.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.fest.saving - cardMaxBase).toLocaleString()}円です。` : campaignBase.festTarget === false ? `最安行は商品ページで確認したところ<strong>対象外</strong>でした。表の「BONUS対象」表示のある店舗が対象です。` : `最安行は対象か未確認です。対象だった場合は最大<strong>${plan.fest.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.fest.saving - cardMaxBase).toLocaleString()}円です。`} <a href="https://shopping.yahoo.co.jp/promotion/sale/ppf/">公式ページ</a></li>` : "") +
       bsLine +
       (plan.five ? `<li><strong>5のつく日 ${plan.fmt(plan.five.date)}${plan.five.wait === 0 ? "（今日）" : `（あと${plan.five.wait}日）`}</strong>: +4%（上限2,000pt、PayPay系決済）で最大<strong>${plan.five.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.five.saving - cardMaxBase).toLocaleString()}円。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/5day/">公式ページ</a></li>` : "") +
       `</ul><p class="note">キャンペーンは併用できる場合がありますが、対象ストア・エントリー・支払い方法・上限の条件で変わります。価格変動・在庫切れのリスクと比べてご判断ください。</p></div>` : "";

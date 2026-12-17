@@ -95,7 +95,7 @@ async function bestEffective(env,q){
   if(!isJan){ try{ const dh=await yahooSearch(env,{query:q,results:'50',condition:'new',sort:'-price'}); const seen=new Set(all.map(h=>h.url)); for(const h of (dh.hits||[])) if(!seen.has(h.url)) all.push(h);}catch(e){} }
   let hits=all.filter(h=>!EXCLUDE.some(x=>(h.name||'').includes(x)));
   if(isJan)hits=hits.filter(h=>h.janCode===q); else {const m=matchHits(hits,q); if(m.length)hits=m;}
-  const rows=hits.map(h=>({price:h.price||0,effective:(h.price||0)-(h.point?.lyLimitedBonusAmount||0),shippingFree:h.shipping?.code===2,sellerId:(h.seller?.sellerId||'').toLowerCase()||null})).filter(r=>r.price>0);
+  const rows=hits.map(h=>({price:h.price||0,effective:(h.price||0)-(h.point?.lyLimitedBonusAmount||0),shippingFree:h.shipping?.code===2,sellerId:(h.seller?.sellerId||'').toLowerCase()||null,url:h.url})).filter(r=>r.price>0);
   if(!rows.length)return null;
   const free=rows.filter(r=>r.shippingFree);
   const pool=free.length?free:rows;
@@ -108,8 +108,7 @@ async function checkWatches(env){
   const is5day=[5,15,25].includes(now.getUTCDate());
   // 対象ストア判定（取得できない日は判定しない。推測で上乗せしない）
   const bonusData=await loadBonusStores(env).catch(()=>null);
-  const festData=await loadFestStores(env).catch(()=>null);
-  const festActive = today>="2026-12-18" && today<="2026-12-20" && festData && festData.count>0;
+  const festPeriod = today>="2026-12-18" && today<="2026-12-20";
   let cursor;
   do{
     const list=await env.WATCH_KV.list({prefix:'watch:',cursor});
@@ -125,9 +124,10 @@ async function checkWatches(env){
         const reasons=is5day&&saving>0?['今日はYahoo! 5のつく日、要エントリー']:[];
         const bRate=bonusData&&best.sellerId?bonusData.stores[best.sellerId]:null;
         if(bRate){saving+=bonusSaving(best.price,bRate);reasons.push('ボーナスストアPlus +'+bRate+'%対象店舗、要エントリー');}
-        if(festActive&&best.sellerId&&festData.stores[best.sellerId]){
+        if(festPeriod&&best.url){
+          const fest=await checkFestItem(env,best.sellerId,best.url).catch(()=>null);
           const rate=best.price>=20000?7:best.price>=5000?4:0;
-          if(rate){saving+=Math.min(Math.floor(taxEx*rate/100),7000);reasons.push('超PayPay祭 +'+rate+'%対象店舗、要エントリー');}
+          if(fest&&fest.target===true&&rate){saving+=Math.min(Math.floor(taxEx*rate/100),7000);reasons.push('超PayPay祭 BONUS対象 +'+rate+'%、要エントリー');}
         }
         const effToday=best.effective-saving;
         const dropped=w.baseline&&effToday<=w.baseline*0.97;
@@ -248,9 +248,9 @@ function annotateBonus(rows, bonusData) {
   return rows;
 }
 
-// 2026-12-18確認: 超PayPay祭の対象は店舗ではなくBONUSアイコン付き商品で、
-// 商品検索APIに判定フィールドがなく対象ストア一覧APIも空を返すため判定不可。
-// 将来の店舗方式キャンペーンに備え取得処理は残すが、空の間はfestTarget=null（未確認）で安全側に倒す。
+// 対象ストア一覧APIは今回の超PayPay祭では空を返す（対象はBONUSアイコン付き商品）。
+// 判定は下の checkFestItem（商品ページのポイント内訳）で行う。
+// 将来の店舗方式キャンペーンに備え一覧取得処理は残す。
 async function loadFestStores(env) {
   if (!env.WATCH_KV) return null;
   const today = jstDateKey();
@@ -285,6 +285,81 @@ function annotateFest(rows, festData) {
   const stores = festData && festData.date === jstDateKey() && festData.count > 0 ? festData.stores : null;
   for (const r of rows) r.festTarget = stores && r.sellerId ? !!stores[r.sellerId] : null;
   return rows;
+}
+
+// ---- 超PayPay祭 BONUS対象判定 (2026-12-18 実測) ----
+// 商品検索APIにも対象ストア一覧APIにも判定情報はないが、商品ページの
+// ポイント内訳JSONにキャンペーン明細が入っており、超PayPay祭対象商品には
+// {"title":"＜超PayPay祭＞…【対象ストア限定】","url":"https://shopping.yahoo.co.jp/promotion/sale/ppf/","point":N,"ratio":R}
+// が含まれる（対象外商品には含まれない）。実測: 対象7件・対象外2件で一致、
+// 同一店舗の価格帯違い商品でも判定は一致したため店舗単位でキャッシュする。
+// 取得は検索結果上位の店舗（最大20店舗）だけに抑え、KVに6時間保持する。
+// 取得失敗時は判定せず festTarget=null（未確認）のままにする。
+function festPeriodActive() {
+  const today = jstDateKey();
+  return today >= "2026-12-18" && today <= "2026-12-20";
+}
+function unwrapItemUrl(url) {
+  try {
+    const u = new URL(url);
+    const vc = u.searchParams.get("vc_url");
+    const target = new URL(vc || url);
+    return target.hostname === "store.shopping.yahoo.co.jp" ? target.href : null;
+  } catch (e) { return null; }
+}
+async function checkFestItem(env, sellerId, itemUrl) {
+  const today = jstDateKey();
+  const cacheKey = sellerId ? "festitem:" + today + ":" + sellerId : null;
+  if (env.WATCH_KV && cacheKey) {
+    const cached = await env.WATCH_KV.get(cacheKey, "json").catch(() => null);
+    if (cached) return cached;
+  }
+  const target = unwrapItemUrl(itemUrl);
+  if (!target) return null;
+  let result = null;
+  try {
+    const res = await fetch(target, { headers: { "user-agent": BONUS_UA, "accept-language": "ja" },
+      signal: AbortSignal.timeout(8000) });
+    if (res.ok) {
+      const html = await res.text();
+      const m = html.match(/"title":"[^"]*超PayPay祭[^"]*","url":"https:\/\/shopping\.yahoo\.co\.jp\/promotion\/sale\/ppf\/","point":(\d+),"ratio":([\d.]+)/)
+        || html.match(/"url":"https:\/\/shopping\.yahoo\.co\.jp\/promotion\/sale\/ppf\/","point":(\d+),"ratio":([\d.]+)/);
+      result = m
+        ? { target: true, point: Number(m[1]), ratio: Number(m[2]), checkedAt: new Date().toISOString() }
+        : { target: false, checkedAt: new Date().toISOString() };
+    }
+  } catch (e) { result = null; }
+  if (env.WATCH_KV && cacheKey) {
+    // 判定できた分は6時間、失敗分は30分だけ保持して連続取得を避ける
+    await env.WATCH_KV.put(cacheKey, JSON.stringify(result || { target: null }),
+      { expirationTtl: result ? 21600 : 1800 }).catch(() => {});
+  }
+  return result;
+}
+async function annotateFestItems(env, rows) {
+  for (const r of rows) { r.festTarget = null; r.festPoint = null; }
+  if (!festPeriodActive()) return null;
+  // 実質価格順の上位から店舗を最大20件まで判定する（全100件は取得しない）
+  const samples = new Map();
+  for (const r of rows) {
+    if (samples.size >= 20) break;
+    if (r.sellerId && !samples.has(r.sellerId)) samples.set(r.sellerId, r);
+  }
+  const judged = new Map();
+  const entries = [...samples.entries()];
+  for (let i = 0; i < entries.length; i += 5) {
+    const batch = entries.slice(i, i + 5);
+    const results = await Promise.all(batch.map(([sid, r]) =>
+      checkFestItem(env, sid, r.url).catch(() => null)));
+    batch.forEach(([sid], j) => { if (results[j] && results[j].target !== null) judged.set(sid, results[j]); });
+  }
+  for (const r of rows) {
+    const j = r.sellerId ? judged.get(r.sellerId) : null;
+    if (j) { r.festTarget = j.target; r.festPoint = j.target ? j.point : null; }
+  }
+  return { date: jstDateKey(), sampledStores: samples.size, checkedStores: judged.size,
+    targetStores: [...judged.values()].filter(j => j.target).length,
+    sourceUrl: "https://shopping.yahoo.co.jp/promotion/sale/ppf/" };
 }
 
 async function handleRequest(request, env) {
@@ -413,14 +488,13 @@ async function handleRequest(request, env) {
       ? `https://www.amazon.co.jp/s?k=${encodeURIComponent(q)}&tag=${env.AMAZON_TAG}` : null;
     const bonusData = await loadBonusStores(env).catch(() => null);
     annotateBonus(rows, bonusData);
-    const festData = await loadFestStores(env).catch(() => null);
-    annotateFest(rows, festData);
+    const festCheck = await annotateFestItems(env, rows).catch(() => null);
     const related = relatedHits.map(h => { const price = h.price || 0; const point = h.point?.lyLimitedBonusAmount || 0;
       return { name: h.name || "", seller: h.seller?.name || "-", price, point, effective: price - point,
         shippingFree: h.shipping?.code === 2, url: h.url, image: h.image?.medium || h.image?.small || null }; });
     return new Response(JSON.stringify({ rows, patterns, amazonUrl, related, fetchedAt: new Date().toISOString(), campaign: campaignAdvice(rows),
       bonusStore: bonusData ? { date: bonusData.date, fetchedAt: bonusData.fetchedAt, counts: bonusData.counts, sourceUrl: bonusData.sourceUrl } : null,
-      festStore: festData ? { date: festData.date, count: festData.count, sourceUrl: festData.sourceUrl } : null }), { headers });
+      festCheck }), { headers });
 }
 
 export default {
