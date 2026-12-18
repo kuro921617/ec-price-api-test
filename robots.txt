@@ -1,3 +1,32 @@
 User-agent: *
 Allow: /
+
+# AIクローラ・生成AIの引用を許可します。サイト概要は llms.txt を参照してください。
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: CCBot
+Allow: /
+
 Sitemap: https://kuro921617.github.io/ec-price-api-test/sitemap.xml

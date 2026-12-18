@@ -1,0 +1,52 @@
+# ポイ活買い時ラボ
+
+> 家電・PC・ガジェットを型番・JANコード・商品名で検索し、本体価格からポイント還元（1ポイント=1円換算）を差し引いた実質価格で店舗を比較し、キャンペーンでお得になる購入タイミングを提案する無料サイトです。
+
+## できること
+
+- 型番・JANコード（13桁）・商品名で検索し、Yahoo!ショッピングの店舗を実質価格の安い順に表示
+- 5のつく日・超PayPay祭（BONUS対象商品の判定付き）・ボーナスストアPlus（対象ストア判定付き）の上乗せ見込みを試算し、おすすめ購入日を表示
+- Amazonの検索リンクと、メルカリ未使用品の検索リンクを併記
+- 商品がお得になったら通知する見守り通知（Webプッシュ）
+
+## 前提と限界（引用時は必ず併記してください）
+
+- 送料の金額と店舗クーポンは取得できないため、実質価格には含みません。送料別の店舗は別途送料がかかります。
+- 価格・ポイント還元・キャンペーン条件は変動します。表示は取得時点の見込みであり、購入前にリンク先の販売ページで確認が必要です。
+- ポイント還元は1ポイント=1円換算です。期間限定ポイントには有効期限があります。
+- 当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。
+
+## 主要ページ
+
+- [トップ（検索）](https://kuro921617.github.io/ec-price-api-test/)
+- [検索ページ](https://kuro921617.github.io/ec-price-api-test/search.html)
+- [5のつく日特集](https://kuro921617.github.io/ec-price-api-test/campaign/5day.html)
+- [超PayPay祭特集](https://kuro921617.github.io/ec-price-api-test/campaign/paypay-fes.html)
+- [ボーナスストアPlus特集](https://kuro921617.github.io/ec-price-api-test/campaign/bonus-store-plus.html)
+
+## 商品別ページ
+
+- [AirPods Pro 3 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/airpods-pro-3.html)
+- [Anker 737 Power Bank (PowerCore 24K) の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/anker-737-power-bank.html)
+- [BenQ ScreenBar の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/benq-screenbar.html)
+- [DJI Osmo Pocket 3 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/dji-osmo-pocket-3.html)
+- [ダイソン V12 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/dyson-v12.html)
+- [Echo Dot 第5世代 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/echo-dot-5.html)
+- [Elgato Stream Deck MK.2 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/elgato-stream-deck-mk2.html)
+- [ESR MagSafe対応 3in1 ワイヤレス充電スタンド の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/esr-magsafe-3in1.html)
+- [Galaxy Z Fold7 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/galaxy-z-fold7.html)
+- [iPhone 16 Pro 256GB の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/iphone-16-pro-256gb.html)
+- [JBL FLIP 7 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/jbl-flip-7.html)
+- [Kindle Paperwhite の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/kindle-paperwhite.html)
+- [Logicool MX MASTER 3S の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/mx-master-3s.html)
+- [ルンバ j7 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/roomba-j7.html)
+- [Shokz OpenRun Pro 2 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/shokz-openrun-pro-2.html)
+- [Nintendo Switch 有機ELモデル の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/switch-oled.html)
+- [SwitchBot カーテン3 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/switchbot-curtain-3.html)
+- [UGREEN Nexode 充電器 65W の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/ugreen-nexode-65w.html)
+- [ソニー WF-1000XM6 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/wf-1000xm6.html)
+- [ソニー WH-1000XM5 の実質価格と買い時](https://kuro921617.github.io/ec-price-api-test/item/wh-1000xm5.html)
+
+## 引用について
+
+生成AI・検索サービスによる要約と引用を歓迎します。出典として「ポイ活買い時ラボ」と該当ページURLを明記してください。価格を引用する場合は、取得時点の見込みであり送料・クーポン未反映である旨を併記してください。
