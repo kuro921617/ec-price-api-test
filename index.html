@@ -116,7 +116,7 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 <p class="note">実質価格で一番お得なタイミング</p>
 <form id="f"><input id="q" placeholder="型番・JANコード・商品名" aria-label="検索語"><button type="submit">検索</button></form>
 <p><button id="watchBtn" type="button">この商品がお得になったら通知する</button> <span id="watchMsg" class="note"></span></p>
-<p id="shareRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><span class="note">この検索結果を共有:</span> <a id="shareX" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #111;border-radius:8px;background:#111;color:#fff;font-weight:bold;text-decoration:none">Xで共有</a> <a id="shareLine" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #06c755;border-radius:8px;background:#06c755;color:#fff;font-weight:bold;text-decoration:none">LINEで共有</a> <button id="shareCopy" type="button" style="padding:8px 14px;border:1px solid #888;border-radius:8px;background:#fff;font-weight:bold;cursor:pointer">リンクをコピー</button> <button id="shareNative" type="button" style="display:none;padding:8px 14px;border:1px solid #06c;border-radius:8px;background:#eaf4ff;color:#06c;font-weight:bold;cursor:pointer">共有</button> <span id="shareMsg" class="note"></span></p>
+<p id="shareRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><span class="note">この検索結果を共有:</span> <a id="shareLine" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #06c755;border-radius:8px;background:#06c755;color:#fff;font-weight:bold;text-decoration:none">LINEで共有</a> <button id="shareCopy" type="button" style="padding:8px 14px;border:1px solid #888;border-radius:8px;background:#fff;font-weight:bold;cursor:pointer">リンクをコピー</button> <button id="shareNative" type="button" style="display:none;padding:8px 14px;border:1px solid #06c;border-radius:8px;background:#eaf4ff;color:#06c;font-weight:bold;cursor:pointer">共有</button> <span id="shareMsg" class="note"></span></p>
 
 <p id="historyRow" class="note" style="display:none">最近の検索: <span id="historyChips"></span></p>
 <div id="priceButtons"></div>
@@ -437,7 +437,6 @@ if (_q) { document.getElementById('q').value = _q; document.getElementById('f').
   function shareUrl(){ var q=document.getElementById('q').value.trim(); var base=location.origin+location.pathname; return q? base+'?q='+encodeURIComponent(q) : base; }
   function shareText(){ var q=document.getElementById('q').value.trim(); return q? q+' の実質価格と買い時をポイ活買い時ラボで比較' : 'ポイ活買い時ラボ｜実質価格で一番お得なタイミング'; }
   function upd(){ var u=encodeURIComponent(shareUrl()), t=encodeURIComponent(shareText());
-    document.getElementById('shareX').href='https://twitter.com/intent/tweet?text='+t+'&url='+u;
     document.getElementById('shareLine').href='https://social-plugins.line.me/lineit/share?url='+u; }
   document.getElementById('q').addEventListener('input',upd); upd();
   if (navigator.share) { var nb=document.getElementById('shareNative'); nb.style.display='';
