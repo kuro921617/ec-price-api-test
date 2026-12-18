@@ -20,6 +20,38 @@
 <p>価格は変動するため、このページには固定の価格を載せていません。最新の店舗別実質価格（本体価格−ポイント還元）と、5のつく日・超PayPay祭・ボーナスストアPlusを反映したおすすめ購入日は検索結果で確認できます。</p>
 <p><a class="btn" href="../search.html?q=%E3%83%AB%E3%83%B3%E3%83%90%20j7">ルンバ j7 の実質価格を比べる</a></p>
 <p class="note">キャンペーン条件は <a href="../campaign/5day.html">5のつく日</a>／<a href="../campaign/paypay-fes.html">超PayPay祭</a>／<a href="../campaign/bonus-store-plus.html">ボーナスストアPlus</a> の解説もご覧ください。</p></div>
+<div class="card" id="liveResults"><h2>現在の実質価格（自動取得）</h2><p class="note" id="liveMsg">最新の店舗価格を取得中です…</p><div id="liveTable"></div></div>
+<script>
+(function(){
+  var btn=document.querySelector('a.btn'); if(!btn) return;
+  var m=btn.getAttribute('href').match(/[?&]q=([^&]+)/); if(!m) return;
+  var q=decodeURIComponent(m[1]);
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function yen(n){return Number(n).toLocaleString('ja-JP')+'円';}
+  fetch('https://ec-price-search.blacksugar0331.workers.dev/search?q='+encodeURIComponent(q))
+    .then(function(r){return r.json();})
+    .then(function(d){
+      var rows=(d.rows||[]).slice();
+      if(!rows.length){document.getElementById('liveMsg').textContent='現在、検索結果が取得できませんでした。上のボタンから検索してください。';return;}
+      var prices=rows.map(function(r){return r.price;}).sort(function(a,b){return a-b;});
+      var med=prices[Math.floor(prices.length/2)];
+      var main=rows.filter(function(r){return r.price>=med*0.5;});
+      if(main.length<3) main=rows;
+      main=main.slice(0,15);
+      var html='<table style="width:100%"><tr><th>店舗</th><th>本体価格</th><th>ポイント</th><th>実質価格</th><th>キャンペーン</th></tr>';
+      main.forEach(function(r){
+        var camp=[];
+        if(r.festTarget===true) camp.push('超PayPay祭BONUS対象');
+        if(r.bonusRate) camp.push('ボーナスストアPlus +'+r.bonusRate+'%');
+        html+='<tr><td><a href="'+esc(r.url)+'" rel="nofollow sponsored">'+esc(r.seller)+'</a></td><td>'+yen(r.price)+'</td><td>'+Number(r.point||0).toLocaleString('ja-JP')+'pt</td><td><strong>'+yen(r.effective)+'</strong></td><td>'+esc(camp.join('／'))+'</td></tr>';
+      });
+      html+='</table><p class="note">実質価格＝本体価格−ポイント還元（送料・クーポン未反映）。全店舗・価格帯絞り込み・おすすめ購入日は上の検索ボタンから確認できます。</p>';
+      document.getElementById('liveTable').innerHTML=html;
+      document.getElementById('liveMsg').textContent=q+' の店舗別実質価格（安い順・上位'+main.length+'件）';
+    })
+    .catch(function(){document.getElementById('liveMsg').textContent='価格の取得に失敗しました。上のボタンから検索してください。';});
+})();
+</script>
 <p class="note" style="font-weight:bold">価格・ポイント還元・キャンペーン条件等の情報が正しいかどうかは、必ずリンク先の販売ページで確認してから購入してください。</p>
 <p class="note">当サイトはアフィリエイトプログラムに参加しており、リンク経由の購入で紹介料を受け取る場合があります。</p>
 <script>document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(!h||h.charAt(0)==='#')return;a.target='_blank';a.rel=((a.rel?a.rel+' ':'')+'noopener').trim();},true);</script>
