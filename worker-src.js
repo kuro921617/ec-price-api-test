@@ -6,7 +6,11 @@
 
 const EXCLUDE = ["箱不良", "訳あり", "中古", "ジャンク", "シュリンク破れ", "外箱傷", "アウトレット", "開封済", "ふるさと納税", "レンタル", "定期購入"];
 
+const YAHOO_CACHE = new Map();
 async function yahooSearch(env, params) {
+  const cacheKey = JSON.stringify(params);
+  const cached = YAHOO_CACHE.get(cacheKey);
+  if (cached && Date.now() - cached.at < 180000) return cached.data;
   const url = new URL("https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch");
   url.searchParams.set("appid", env.YAHOO_CLIENT_ID);
   if (env.VC_SID && env.VC_PID) { // サイト審査通過済み（2026-12-17）。VCアフィリエイトリンク有効
@@ -16,8 +20,14 @@ async function yahooSearch(env, params) {
   }
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
   const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
-  if (!res.ok) throw new Error("yahoo api " + res.status);
-  return res.json();
+  if (!res.ok) {
+    if (res.status === 429 && cached) return cached.data; // 混雑時は少し古い結果でも返す
+    throw new Error(res.status === 429 ? "混雑のため少し待って再検索してください" : "yahoo api " + res.status);
+  }
+  const data = await res.json();
+  if (YAHOO_CACHE.size > 200) YAHOO_CACHE.clear();
+  YAHOO_CACHE.set(cacheKey, { at: Date.now(), data });
+  return data;
 }
 
 
@@ -465,12 +475,14 @@ async function handleRequest(request, env) {
       const topJan = Object.entries(counts).sort((a, b) => b[1] - a[1])[0]?.[0];
       const hasModelToken = tokensOf(q).some(t => /\d/.test(t));
       if (topJan && matched.length && hasModelToken) {
-        const data2 = await yahooSearch(env, { jan_code: topJan, results: "50", condition: "new", sort: "+price" });
-        const janHits = matchHits((data2.hits || []).filter(h => h.janCode === topJan), q);
-        if (janHits.length) { // JAN一致分で置き換えず統合する（別バリエーションの本体を落とさない）
-          const seen = new Set(janHits.map(h => h.url));
-          hits = janHits.concat(hits.filter(h => !seen.has(h.url)));
-        }
+        try {
+          const data2 = await yahooSearch(env, { jan_code: topJan, results: "50", condition: "new", sort: "+price" });
+          const janHits = matchHits((data2.hits || []).filter(h => h.janCode === topJan), q);
+          if (janHits.length) {
+            const seen = new Set(janHits.map(h => h.url));
+            hits = janHits.concat(hits.filter(h => !seen.has(h.url)));
+          }
+        } catch (e) { /* JAN補完が失敗しても通常結果を返す */ }
       }
     }
 
