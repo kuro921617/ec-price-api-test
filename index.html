@@ -385,15 +385,26 @@ document.getElementById('f').addEventListener('submit', async (e) => {
       document.getElementById('minRange').value=mn; document.getElementById('maxRange').value=mx;
       document.getElementById('minPrice').value=''; document.getElementById('maxPrice').value='';
       window._selBands = [];
-      const bounds=[0,1000,3000,5000,10000,20000,30000,50000,100000,200000,Infinity];
-      const bandList=[];
-      for(let i=0;i<bounds.length-1;i++){const lo=bounds[i],hi=bounds[i+1];
-        const n=data.rows.filter(r=>r.price>=lo&&r.price<hi).length;
-        if(n) bandList.push([lo,hi,n]);}
-      const fmt=v=>v===Infinity?'':v.toLocaleString();
+      // ボリュームゾーン分割: 対数価格の大きな空白で群に分ける（最大6群、3件未満は隣へ統合）
+      const sortedP=data.rows.map(r=>r.price).sort((a,b)=>a-b);
+      let groups=[sortedP.slice()];
+      while(groups.length<6){
+        let best=null;
+        groups.forEach((g,gi)=>{for(let i=1;i<g.length;i++){const gap=Math.log(g[i]/g[i-1]);
+          if(!best||gap>best.gap)best={gap,gi,i};}});
+        if(!best||best.gap<0.25)break;
+        const g=groups[best.gi];groups.splice(best.gi,1,g.slice(0,best.i),g.slice(best.i));
+      }
+      let changed=true;
+      while(changed&&groups.length>1){changed=false;
+        for(let i=0;i<groups.length;i++){if(groups[i].length<3){
+          const j=i===0?1:i-1;groups[j]=groups[j].concat(groups[i]).sort((a,b)=>a-b);
+          groups.splice(i,1);changed=true;break;}}}
+      const bandList=groups.map(g=>[g[0],g[g.length-1]+1,g.length]);
+      const fmt=v=>v.toLocaleString();
       document.getElementById('priceButtons').innerHTML =
         '<button type="button" class="bandBtn" data-band="-1">全体（'+data.rows.length+'件）</button> ' +
-        bandList.map((b,i)=>'<button type="button" class="bandBtn" data-band="'+i+'">'+(b[0]?fmt(b[0])+'〜':'〜')+(b[1]===Infinity?fmt(b[0])+'円以上':fmt(b[1])+'円')+'（'+b[2]+'件）</button>').join(' ');
+        bandList.map((b,i)=>'<button type="button" class="bandBtn" data-band="'+i+'">'+fmt(b[0])+'〜'+fmt(b[1]-1)+'円（'+b[2]+'件）</button>').join(' ');
       window._bandList=bandList;
       for(const btn of document.querySelectorAll('.bandBtn')) btn.addEventListener('click',()=>{
         const i=Number(btn.dataset.band);
