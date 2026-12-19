@@ -66,6 +66,19 @@
    "verified_at": null
   },
   {
+   "cap_points": 7000,
+   "conditions": "要エントリー（期間中エントリーでエントリー前の買い物も対象）。ショップ買いまわり最大10倍、1ショップ税込1,000円以上（送料別・クーポン適用後）。上限7,000ポイント（期間限定）、ラクマ特典は別途上限1,500ポイント。エントリー期間2026年12月17日10:00〜12月24日01:59。楽天API未接続のためサイト計算には未反映。",
+   "entry_required": true,
+   "id": "rakuten-thanks-202612",
+   "mall": "rakuten",
+   "name": "楽天市場 大感謝祭",
+   "rate_percent": null,
+   "schedule": "2026年12月19日20:00〜12月24日01:59",
+   "source_url": "https://event.rakuten.co.jp/campaign/thanks/",
+   "type": "period",
+   "verified_at": "2026-12-19"
+  },
+  {
    "id": "yahoo-paypay-matsuri-202612",
    "mall": "yahoo",
    "name": "Yahoo!ショッピング 超PayPay祭",
@@ -73,7 +86,7 @@
    "schedule": "2026年12月18日0:00〜12月20日25:59",
    "rate_percent": 7,
    "cap_points": 7000,
-   "conditions": "要エントリー、BONUSアイコン付き商品限定（一部対象外あり）。商品検索APIでは判定不可。期間中合計5,000円以上で+4%、20,000円以上で+7%。上限7,000円相当/期間。対象金額は税抜・クーポン適用後。",
+   "conditions": "要エントリー、BONUSアイコン付き商品限定（一部対象外あり）。商品検索APIに判定情報はないが、商品ページのポイント内訳で判定可能（2026-12-18実測）。期間中合計5,000円以上で+4%、20,000円以上で+7%。上限7,000円相当/期間。対象金額は税抜・クーポン適用後。",
    "entry_required": true,
    "source_url": "https://shopping.yahoo.co.jp/promotion/sale/ppf/",
    "verified_at": "2026-12-18"
