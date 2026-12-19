@@ -40,7 +40,7 @@ function matchHits(hits, q) {
     if (excludedVariants.some(v => new RegExp(`(^|[^a-z])${v}([^a-z]|$)`).test(raw.toLowerCase()))) return false;
     if (!tokens.length) return raw.replace(/\s+/g, "").includes(q.replace(/\s+/g, ""));
     if (tokens.length <= 1) return true;
-    return tokens.every(t => /\d/.test(t)
+    return tokens.every(t => /^\d+$/.test(t)
       ? new RegExp(`(?<![0-9])${t}(?![0-9])`).test(name)
       : name.includes(t));
   });
