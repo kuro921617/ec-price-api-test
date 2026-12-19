@@ -319,7 +319,7 @@ function unwrapItemUrl(url) {
 }
 async function checkFestItem(env, sellerId, itemUrl) {
   const today = jstDateKey();
-  const cacheKey = sellerId ? "festitem:" + today + ":" + sellerId : null;
+  const cacheKey = sellerId ? "festitem2:" + today + ":" + sellerId : null;
   if (env.WATCH_KV && cacheKey) {
     const cached = await env.WATCH_KV.get(cacheKey, "json").catch(() => null);
     if (cached) return cached;
@@ -334,9 +334,25 @@ async function checkFestItem(env, sellerId, itemUrl) {
       const html = await res.text();
       const m = html.match(/"title":"[^"]*超PayPay祭[^"]*","url":"https:\/\/shopping\.yahoo\.co\.jp\/promotion\/sale\/ppf\/","point":(\d+),"ratio":([\d.]+)/)
         || html.match(/"url":"https:\/\/shopping\.yahoo\.co\.jp\/promotion\/sale\/ppf\/","point":(\d+),"ratio":([\d.]+)/);
+      // 商品ページのポイント内訳（実測値）を分類して保持する。推定%計算より正確なため。
+      const parts = [];
+      const seenPart = new Set();
+      for (const pm of html.matchAll(/"title":"((?:[^"\\]|\\.)*)","url":"([^"]*)","point":(\d+),"ratio":([\d.]+)/g)) {
+        const key = pm[1] + "|" + pm[3];
+        if (seenPart.has(key)) continue;
+        seenPart.add(key);
+        parts.push({ title: pm[1], point: Number(pm[3]), ratio: Number(pm[4]) });
+        if (parts.length >= 12) break;
+      }
+      const sumParts = (re) => parts.filter(p => re.test(p.title)).reduce((a, p) => a + p.point, 0);
+      const breakdown = {
+        payPoint: sumParts(/PayPay残高|LINEと連携/),
+        bonusPoint: sumParts(/ボーナスストア/),
+        festPoint: sumParts(/超PayPay祭/),
+      };
       result = m
-        ? { target: true, point: Number(m[1]), ratio: Number(m[2]), checkedAt: new Date().toISOString() }
-        : { target: false, checkedAt: new Date().toISOString() };
+        ? { target: true, point: Number(m[1]), ratio: Number(m[2]), breakdown, checkedAt: new Date().toISOString() }
+        : { target: false, breakdown, checkedAt: new Date().toISOString() };
     }
   } catch (e) { result = null; }
   if (env.WATCH_KV && cacheKey) {
@@ -368,11 +384,17 @@ async function annotateFestItems(env, rows) {
     const batch = entries.slice(i, i + 10);
     const results = await Promise.all(batch.map(([sid, r]) =>
       checkFestItem(env, sid, r.url).catch(() => null)));
-    batch.forEach(([sid], j) => { if (results[j] && results[j].target !== null) judged.set(sid, results[j]); });
+    batch.forEach(([sid, r], j) => { if (results[j] && results[j].target !== null) judged.set(sid, { ...results[j], samplePrice: r.price }); });
   }
   for (const r of rows) {
     const j = r.sellerId ? judged.get(r.sellerId) : null;
-    if (j) { r.festTarget = j.target; r.festPoint = j.target ? j.point : null; }
+    if (j) {
+      r.festTarget = j.target;
+      const scale = j.samplePrice ? r.price / j.samplePrice : 1;
+      r.festPoint = j.target && j.breakdown ? Math.floor(j.breakdown.festPoint * scale) : (j.target ? j.point : null);
+      r.payPoint = j.breakdown && j.breakdown.payPoint ? Math.floor(j.breakdown.payPoint * scale) : null;
+      r.bonusPoint = j.breakdown && j.breakdown.bonusPoint ? Math.floor(j.breakdown.bonusPoint * scale) : null;
+    }
   }
   return { date: jstDateKey(), sampledStores: samples.size, checkedStores: judged.size,
     targetStores: [...judged.values()].filter(j => j.target).length,
