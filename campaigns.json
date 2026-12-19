@@ -11,7 +11,7 @@
    "schedule": "毎月5日・15日・25日",
    "source_url": "https://shopping.yahoo.co.jp/promotion/campaign/5day/",
    "type": "regular",
-   "verified_at": "2026-12-11"
+   "verified_at": "2026-12-19"
   },
   {
    "cap_points": 1000,
@@ -89,7 +89,7 @@
    "conditions": "要エントリー、BONUSアイコン付き商品限定（一部対象外あり）。商品検索APIに判定情報はないが、商品ページのポイント内訳で判定可能（2026-12-18実測）。期間中合計5,000円以上で+4%、20,000円以上で+7%。上限7,000円相当/期間。対象金額は税抜・クーポン適用後。",
    "entry_required": true,
    "source_url": "https://shopping.yahoo.co.jp/promotion/sale/ppf/",
-   "verified_at": "2026-12-18"
+   "verified_at": "2026-12-19"
   },
   {
    "id": "yahoo-bonus-store-plus",
@@ -102,7 +102,7 @@
    "conditions": "要エントリー、対象ストア限定で+4%(上限5,000円相当/日)または+9%(上限10,000円相当/日)。さらに+2%・優良+3%は各上限5,000円相当、1注文3,000円以上。対象金額は税抜・クーポン適用後。対象ストアは公式一覧と照合して判定済み店舗にだけ表示。",
    "entry_required": true,
    "source_url": "https://shopping.yahoo.co.jp/promotion/campaign/bsplus/",
-   "verified_at": "2026-12-17"
+   "verified_at": "2026-12-19"
   }
  ],
  "note": "キャンペーンルール台帳。各ルールは公式キャンペーンページを参照し、確認日時と出典URLを持つ。期間型・イベント型は告知確認で更新する。",
