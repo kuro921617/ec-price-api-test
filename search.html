@@ -103,6 +103,7 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 #sortBy{min-height:44px;font-size:1rem;padding:6px}
 .histChip{border:1px solid #b6c6d6;border-radius:999px;background:#fff;padding:4px 12px;cursor:pointer;font-size:.9rem}
 .bandBtn{margin:2px}button.bandBtn.bandActive{background:#e65100 !important;color:#fff !important;font-weight:bold}
+.spinner{display:inline-block;width:22px;height:22px;border:3px solid #ffe0b2;border-top-color:#e65100;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-5px;margin-right:10px}@keyframes spin{to{transform:rotate(360deg)}}.loadingMsg{font-size:1.15em;font-weight:bold;color:#e65100;padding:18px 4px}.loadingDots::after{content:"";animation:dots 1.2s steps(4) infinite}@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 </style><meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="家電・PC 実質価格検索 | ポイ活買い時ラボ">
 <meta name="twitter:description" content="型番・JANコード・商品名で、ポイント還元込みの実質価格を比較できます。">
@@ -357,7 +358,7 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   const q = document.getElementById('q').value.trim();
   if (!q) return;
   const box = document.getElementById('result');
-  box.innerHTML = '<p>検索中…</p>';
+  box.innerHTML = '<p class="loadingMsg" role="status" aria-live="polite"><span class="spinner"></span>検索中<span class="loadingDots"></span></p>';
   const btn = e.target.querySelector('button[type=submit]');
   if (btn) btn.disabled = true;
   history.replaceState(null, '', location.pathname + '?q=' + encodeURIComponent(q));
