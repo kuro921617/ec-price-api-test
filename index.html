@@ -106,6 +106,7 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #sortBy{min-height:44px;font-size:1rem;padding:6px}
 .histChip{border:1px solid #b6c6d6;border-radius:999px;background:#fff;padding:4px 12px;cursor:pointer;font-size:.9rem}
+.bandBtn{margin:2px}.bandActive{background:#e65100;color:#fff;font-weight:bold}
 </style><meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="家電・PCの実質価格比較 | ポイ活買い時ラボ">
 <meta name="twitter:description" content="ポイント還元込みの実質価格で店舗を比較し、キャンペーンでお得になる買い時も提案します。">
@@ -216,7 +217,8 @@ function renderResult() {
     // 絞り込み前の最安（アクセサリ等）にタグが残ると、表示中の最安にタグが付かず、
     // 「最安だけ表示」と併用したときに0件になるため。
     const freeOnly = document.getElementById("freeOnly").checked;
-    const inRange = data.rows.filter(r => r.price >= minP && r.price <= maxP && (!freeOnly || r.shippingFree));
+    const bands = window._selBands || [];
+    const inRange = data.rows.filter(r => r.price >= minP && r.price <= maxP && (!freeOnly || r.shippingFree) && (!bands.length || bands.some(b => r.price >= b[0] && r.price < b[1])));
     const pick = (list, key) => list.length ? list.reduce((a, b) => (b[key] < a[key] ? b : a)) : null;
     const free = inRange.filter(r => r.shippingFree);
     const paid = inRange.filter(r => !r.shippingFree);
@@ -382,12 +384,28 @@ document.getElementById('f').addEventListener('submit', async (e) => {
       for (const id of ['minRange','maxRange']) { const el=document.getElementById(id); el.min=mn; el.max=mx; }
       document.getElementById('minRange').value=mn; document.getElementById('maxRange').value=mx;
       document.getElementById('minPrice').value=''; document.getElementById('maxPrice').value='';
-      const q1=prices[Math.floor(prices.length*0.25)], q3=prices[Math.floor(prices.length*0.75)], med=prices[Math.floor(prices.length/2)];
-      const sets=[['全体',mn,mx],['ボリュームゾーン（中央50%）',q1,q3],['中央値±20%',Math.round(med*0.8),Math.round(med*1.2)]];
-      document.getElementById('priceButtons').innerHTML = sets.map(s=>{
-        const n=data.rows.filter(r=>r.price>=s[1]&&r.price<=s[2]).length;
-        return `<button type="button" onclick="document.getElementById('minPrice').value=${s[1]};document.getElementById('maxPrice').value=${s[2]};renderResult()">${s[0]} ${s[1].toLocaleString()}〜${s[2].toLocaleString()}円（${n}件）</button>`;
-      }).join(' ');
+      window._selBands = [];
+      const bounds=[0,1000,3000,5000,10000,20000,30000,50000,100000,200000,Infinity];
+      const bandList=[];
+      for(let i=0;i<bounds.length-1;i++){const lo=bounds[i],hi=bounds[i+1];
+        const n=data.rows.filter(r=>r.price>=lo&&r.price<hi).length;
+        if(n) bandList.push([lo,hi,n]);}
+      const fmt=v=>v===Infinity?'':v.toLocaleString();
+      document.getElementById('priceButtons').innerHTML =
+        '<button type="button" class="bandBtn" data-band="-1">全体（'+data.rows.length+'件）</button> ' +
+        bandList.map((b,i)=>'<button type="button" class="bandBtn" data-band="'+i+'">'+(b[0]?fmt(b[0])+'〜':'〜')+(b[1]===Infinity?fmt(b[0])+'円以上':fmt(b[1])+'円')+'（'+b[2]+'件）</button>').join(' ');
+      window._bandList=bandList;
+      for(const btn of document.querySelectorAll('.bandBtn')) btn.addEventListener('click',()=>{
+        const i=Number(btn.dataset.band);
+        if(i<0){window._selBands=[];}
+        else{const b=window._bandList[i];const k=window._selBands.findIndex(x=>x[0]===b[0]);
+          if(k>=0)window._selBands.splice(k,1);else window._selBands.push([b[0],b[1]]);}
+        for(const b2 of document.querySelectorAll('.bandBtn')){
+          const j=Number(b2.dataset.band);
+          b2.classList.toggle('bandActive', j>=0 && window._selBands.some(x=>x[0]===window._bandList[j][0]));
+        }
+        renderResult();
+      });
     }
     renderResult();
   } catch (err) {
