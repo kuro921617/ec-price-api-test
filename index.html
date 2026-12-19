@@ -205,6 +205,15 @@ function campaignCell(r, plan) {
   const head = best ? `<div class="dayBox bestBox"><strong>おすすめ ${plan.fmt(best.date)}・${best.name}${best.name === "超PayPay祭" ? " BONUS対象" : ""}</strong><span class="effBig">実質 約${(r.effective - best.saving - pct(5, 5000)).toLocaleString()}円</span></div>` : "";
   return head + boxes.map(b => `<div class="dayBox"><div class="dayLabel">${b.label}${b.eff != null ? `　実質 約${b.eff.toLocaleString()}円` : ""}</div>${b.lines.map(l => `<div>${l}</div>`).join("")}</div>`).join("");
 }
+function bestEffOf(r) {
+  const plan = campaignPlan(r.price);
+  const taxEx = Math.floor(r.price / 1.1);
+  const card = Math.min(Math.floor(taxEx * 0.05), 5000);
+  const savings = [todaySavingOf(r, plan), card];
+  if (plan.five) savings.push(plan.five.saving + card);
+  if (plan.fest && r.festTarget === true && plan.fest.saving) savings.push(plan.fest.saving + card);
+  return r.effective - Math.max(...savings);
+}
 function renderResult() {
   const data = window._data;
   const box = document.getElementById("result");
@@ -219,13 +228,14 @@ function renderResult() {
     // 「最安だけ表示」と併用したときに0件になるため。
     const freeOnly = document.getElementById("freeOnly").checked;
     const bands = window._selBands || [];
+    for (const r of data.rows) r._best = bestEffOf(r);
     const inRange = data.rows.filter(r => r.price >= minP && r.price <= maxP && (!freeOnly || r.shippingFree) && (!bands.length || bands.some(b => r.price >= b[0] && r.price < b[1])));
     const pick = (list, key) => list.length ? list.reduce((a, b) => (b[key] < a[key] ? b : a)) : null;
     const free = inRange.filter(r => r.shippingFree);
     const paid = inRange.filter(r => !r.shippingFree);
-    const freePoint = pick(free, "effective");
+    const freePoint = pick(free, "_best");
     const freeNoPoint = pick(free, "price");
-    const paidPoint = pick(paid, "effective");
+    const paidPoint = pick(paid, "_best");
     const paidNoPoint = pick(paid, "price");
     const merged = new Map();
     const addTag = (r, tag) => {
@@ -235,7 +245,7 @@ function renderResult() {
     };
     addTag(freePoint, "ポイント還元込最安");
     addTag(freeNoPoint, "ポイント還元含まず最安");
-    if (paidPoint && (!freePoint || paidPoint.effective < freePoint.effective)) addTag(paidPoint, "送料別｜ポイント還元込最安");
+    if (paidPoint && (!freePoint || paidPoint._best < freePoint._best)) addTag(paidPoint, "送料別｜ポイント還元込最安");
     if (paidNoPoint && (!freeNoPoint || paidNoPoint.price < freeNoPoint.price)) addTag(paidNoPoint, "送料別｜ポイント還元含まず最安");
     for (const r of inRange) if (!merged.has(r.url)) merged.set(r.url, { row: r, tags: [] });
     const sortBy = document.getElementById("sortBy").value;
@@ -243,14 +253,14 @@ function renderResult() {
       .filter(({ tags }) => !cheapestOnly || tags.length)
       .sort((a, b) => sortBy === "price" ? a.row.price - b.row.price
         : sortBy === "point" ? b.row.point - a.row.point
-        : a.row.effective - b.row.effective);
+        : a.row._best - b.row._best);
     document.getElementById("priceCount").textContent = `（${display.length}件 / 全${data.rows.length}件）`;
     // 購入タイミングの金額も、絞り込み後の最安を基準に計算し直す。
-    const campaignBase = freePoint || paidPoint;
+    const campaignBase = inRange.length ? inRange.reduce((a,b)=>b._best<a._best?b:a) : null;
     const campaignSaving = c && campaignBase ? Math.min(Math.floor(Math.floor(campaignBase.price / 1.1) * 0.04), 2000) : 0;
     const campaignEffective = campaignBase ? campaignBase.effective - campaignSaving : 0;
-    const minEffective = display.length ? Math.min(...display.map(({ row }) => row.effective)) : 0;
-    const table = `<h2>検索結果（実質価格の安い順）</h2>${data.fetchedAt ? `<p class="note">価格取得: ${new Date(data.fetchedAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}（日本時間）。価格・ポイントは変動します。</p>` : ""}<div style="overflow-x:auto"><table>
+    const minEffective = display.length ? Math.min(...display.map(({ row }) => row._best)) : 0;
+    const table = `<h2>検索結果（おすすめ日の実質価格の安い順）</h2>${data.fetchedAt ? `<p class="note">価格取得: ${new Date(data.fetchedAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}（日本時間）。価格・ポイントは変動します。</p>` : ""}<div style="overflow-x:auto"><table>
       <colgroup><col style="width:88px"><col><col style="width:140px"><col style="width:100px"><col style="width:100px"><col style="width:134px"><col style="width:70px"><col style="width:250px"></colgroup>
       <caption class="sr-only">店舗別の実質価格比較</caption><tr><th scope="col">商品</th><th scope="col">商品名</th><th scope="col">店舗</th><th scope="col">本体価格</th><th scope="col">ポイント還元</th><th scope="col">実質価格</th><th scope="col">送料別</th><th scope="col">おすすめ購入日・キャンペーン</th></tr>` +
       display.map(({ row: r, tags }) => {
@@ -263,7 +273,7 @@ function renderResult() {
         <td class="seller"><a href="${r.url}" rel="nofollow sponsored">${esc(r.seller)}</a><span class="sub">${r.mallLabel || "Yahoo!ショッピング"}</span>${r.bonusRate ? `<span class="bonusTag">ボーナスストアPlus +${r.bonusRate}%対象</span>` : ""}</td>
         <td class="num">${r.price.toLocaleString()}円${r.premiumPrice && r.premiumPrice !== r.price ? `<span class="sub">プレミアム ${r.premiumPrice.toLocaleString()}円</span>` : ""}${r.discountedPrice ? `<span class="sub">割引 ${r.discountedPrice.toLocaleString()}円</span>` : ""}</td>
         <td class="num">${r.point.toLocaleString()}pt${r.pointTimes ? `<span class="sub">${r.pointTimes}倍</span>` : ""}${r.premiumPoint && r.premiumPoint !== r.point ? `<span class="sub">プレミアム ${r.premiumPoint.toLocaleString()}pt</span>` : ""}</td>
-        <td class="num"><span class="effBig">実質 ${r.effective.toLocaleString()}円</span><span class="diffSub">${r.effective === minEffective ? "最安" : `最安との差 +${(r.effective - minEffective).toLocaleString()}円`}</span>${r.bonusRate ? `<span class="todaySub">今日は約<strong>${(r.effective - todaySavingOf(r, plan)).toLocaleString()}円</strong><br>（ボーナス+${r.bonusRate}%・カード決済込み・要エントリー）</span>` : ""}</td>
+        <td class="num"><span class="effBig">実質 ${r.effective.toLocaleString()}円</span><span class="diffSub">${r._best === minEffective ? "最安（おすすめ日込）" : `最安との差 +${(r._best - minEffective).toLocaleString()}円（おすすめ日込）`}</span>${r.bonusRate ? `<span class="todaySub">今日は約<strong>${(r.effective - todaySavingOf(r, plan)).toLocaleString()}円</strong><br>（ボーナス+${r.bonusRate}%・カード決済込み・要エントリー）</span>` : ""}</td>
         <td style="white-space:nowrap">${r.shippingFree ? "" : '<span style="color:#c00;font-weight:bold">送料別</span>'}</td>
         <td class="num" style="text-align:left;white-space:normal">${campaignCell(r, plan)}</td></tr>`;
       }).join("") + "</table></div>";
