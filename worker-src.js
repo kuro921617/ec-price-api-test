@@ -408,6 +408,20 @@ async function handleRequest(request, env) {
       const msg = env.WATCH_KV ? await env.WATCH_KV.get("msg:" + id, "json") : null;
       return new Response(JSON.stringify(msg || { title: "お得情報", body: "見守り中の商品を確認してください", url: "https://kuro921617.github.io/ec-price-api-test/search.html" }), { headers });
     }
+    if (url.pathname === "/suggest") {
+      const sq = normalizeQuery(url.searchParams.get("q") || "").slice(0, 80);
+      if (!sq) return new Response(JSON.stringify({ suggestions: [] }), { headers });
+      try {
+        const gr = await fetch("https://suggestqueries.google.com/complete/search?client=firefox&hl=ja&q=" + encodeURIComponent(sq),
+          { signal: AbortSignal.timeout(5000) });
+        const gj = await gr.json();
+        const suggestions = (Array.isArray(gj) && Array.isArray(gj[1]) ? gj[1] : [])
+          .filter(x => typeof x === "string" && x.toLowerCase() !== sq.toLowerCase()).slice(0, 6);
+        return new Response(JSON.stringify({ suggestions }), { headers });
+      } catch (e) {
+        return new Response(JSON.stringify({ suggestions: [] }), { headers });
+      }
+    }
     if (url.pathname === "/health") return new Response(JSON.stringify({ ok: true }), { headers });
     if (url.pathname !== "/search") return new Response("not found", { status: 404 });
     const q = normalizeQuery(url.searchParams.get("q") || "");

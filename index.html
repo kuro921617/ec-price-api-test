@@ -282,7 +282,7 @@ function renderResult() {
     const related = (data.related && data.related.length) ? `<div style="margin-top:20px"><p><strong>関連商品</strong> <span class="tag">PR</span></p><div class="room-grid">` +
       data.related.map(r => `<div class="room-item"><a href="${r.url}" rel="nofollow sponsored" target="_blank">${r.image ? `<img src="${r.image}" alt="${esc(r.name)}" loading="lazy" decoding="async">` : ""}<div class="rname">${esc(r.name)}</div><div class="rprice">実質 ${r.effective.toLocaleString()}円</div><div class="rnote">${esc(r.seller)}／本体 ${r.price.toLocaleString()}円${r.shippingFree ? "・送料無料" : "・送料別"}</div></a></div>`).join("") +
       `</div><p class="note">関連商品は検索語に近い商品の広告表示です。価格・ポイント還元は表示時点の見込みです。</p></div>` : "";
-    box.innerHTML = (window._correctedFrom ? `<p class="note">「${esc(window._correctedFrom)}」では見つからなかったため、型番を修正して検索しました。</p>` : "") + (display.length ? amazon + table + campaign + related : amazon + "<p>該当する商品が見つかりませんでした。型番・JANコード・商品名を変えてお試しください。</p>");
+    box.innerHTML = (display.length ? amazon + table + campaign + related : amazon + "<p>商品がヒットしませんでした。型番・JANコード・商品名をご確認ください。</p><div id=\"suggestBox\"></div>");
 }
 document.getElementById("cheapestOnly").addEventListener("change", renderResult);
 document.getElementById("freeOnly").addEventListener("change", renderResult);
@@ -363,7 +363,6 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   const q = document.getElementById('q').value.trim();
   if (!q) return;
   const box = document.getElementById('result');
-  window._correctedFrom = null;
   box.innerHTML = '<p class="loadingMsg" role="status" aria-live="polite"><span class="spinner"></span>検索中<span class="loadingDots"></span></p>';
   const btn = e.target.querySelector('button[type=submit]');
   if (btn) btn.disabled = true;
@@ -377,28 +376,8 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   try {
     const res = await fetch('https://ec-price-search.blacksugar0331.workers.dev/search?q=' + encodeURIComponent(q),
       { signal: AbortSignal.timeout(35000) });
-    let data = await res.json();
+    const data = await res.json();
     if (!res.ok) throw new Error(data.detail || data.error || res.status);
-    // 0件のときは型番の文字入れ替え（例: MX6→XM6）を試して再検索する
-    if (data.rows && !data.rows.length) {
-      const toks = q.split(/\s+/); const variants = [];
-      toks.forEach((t, ti) => { for (let i = 0; i + 1 < t.length; i++) {
-        if (/[A-Za-z]/.test(t[i]) && /[A-Za-z]/.test(t[i+1])) {
-          const v = toks.slice(); v[ti] = t.slice(0,i) + t[i+1] + t[i] + t.slice(i+2);
-          variants.push(v.join(' ')); } } });
-      for (const v of [...new Set(variants)].slice(0, 6)) {
-        try {
-          const r2 = await fetch('https://ec-price-search.blacksugar0331.workers.dev/search?q=' + encodeURIComponent(v),
-            { signal: AbortSignal.timeout(35000) });
-          const d2 = await r2.json();
-          if (r2.ok && d2.rows && d2.rows.length) {
-            data = d2; window._correctedFrom = q;
-            document.getElementById('q').value = v;
-            break;
-          }
-        } catch (err) {}
-      }
-    }
     window._data = data;
     if (data.rows && data.rows.length) {
       const prices = data.rows.map(r => r.price).sort((a,b)=>a-b);
@@ -443,6 +422,22 @@ document.getElementById('f').addEventListener('submit', async (e) => {
       });
     }
     renderResult();
+    if (data.rows && !data.rows.length) {
+      try {
+        const sr = await fetch('https://ec-price-search.blacksugar0331.workers.dev/suggest?q=' + encodeURIComponent(q),
+          { signal: AbortSignal.timeout(8000) });
+        const sj = await sr.json();
+        const box2 = document.getElementById('suggestBox');
+        if (box2 && sj.suggestions && sj.suggestions.length) {
+          box2.innerHTML = '<p>もしかして: ' + sj.suggestions.map(x =>
+            `<button type="button" class="histChip" data-sq="${esc(x)}">${esc(x)}</button>`).join(' ') + '</p>';
+          for (const chip of box2.querySelectorAll('[data-sq]')) chip.addEventListener('click', () => {
+            document.getElementById('q').value = chip.dataset.sq;
+            document.getElementById('f').requestSubmit();
+          });
+        }
+      } catch (err) {}
+    }
   } catch (err) {
     box.innerHTML = '<p>検索に失敗しました: ' + esc(err.message) + '</p><p><button type="button" onclick="document.getElementById(\'f\').requestSubmit()">もう一度検索する</button></p>';
   } finally { if (btn) btn.disabled = false; }
