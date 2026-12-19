@@ -341,9 +341,16 @@ async function annotateFestItems(env, rows) {
   if (!festPeriodActive()) return null;
   // 実質価格順の上位から店舗を最大20件まで判定する（全100件は取得しない）
   const samples = new Map();
+  // 安いアクセサリ店舗で枠を使い切らないよう、店舗ごとの最高価格が高い順（本体店舗優先）に最大40店舗
+  const bySeller = new Map();
   for (const r of rows) {
-    if (samples.size >= 20) break;
-    if (r.sellerId && !samples.has(r.sellerId)) samples.set(r.sellerId, r);
+    if (!r.sellerId) continue;
+    const cur = bySeller.get(r.sellerId);
+    if (!cur || r.price > cur.price) bySeller.set(r.sellerId, r);
+  }
+  for (const r of [...bySeller.values()].sort((a, b) => b.price - a.price)) {
+    if (samples.size >= 40) break;
+    samples.set(r.sellerId, r);
   }
   const judged = new Map();
   const entries = [...samples.entries()];
@@ -405,6 +412,19 @@ async function handleRequest(request, env) {
     } else {
       const data = await yahooSearch(env, { query: q, results: "100", condition: "new" });
       const allHits = data.hits || [];
+      // AND検索対応: 「WF 1000 XM6」のような空白区切りはYahoo側で本体が埋もれるため、
+      // 英数字トークンを結合した形（WF1000XM6）でも検索して統合する。一致判定は全トークン必須（AND）のまま。
+      const toks = tokensOf(q);
+      if (toks.length >= 2 && toks.some(t => /\d/.test(t))) {
+        const joined = toks.join("");
+        if (joined !== q.replace(/[\s\-_]/g, "").toLowerCase()) {
+          try {
+            const dj = await yahooSearch(env, { query: joined, results: "100", condition: "new" });
+            const seenJ = new Set(allHits.map(h => h.url));
+            for (const h of (dj.hits || [])) if (!seenJ.has(h.url)) { seenJ.add(h.url); allHits.push(h); }
+          } catch (e) { /* 結合形が取れなくても通常検索は返す */ }
+        }
+      }
       // 本体が高額な商品は関連度順100件にアクセサリばかり入るため、価格の高い順でも取得して混ぜる
       try {
         const dataHigh = await yahooSearch(env, { query: q, results: "50", condition: "new", sort: "-price" });
