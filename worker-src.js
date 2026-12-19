@@ -417,7 +417,7 @@ async function handleRequest(request, env) {
       const toks = tokensOf(q);
       if (toks.length >= 2 && toks.some(t => /\d/.test(t))) {
         const joined = toks.join("");
-        if (joined !== q.replace(/[\s\-_]/g, "").toLowerCase()) {
+        if (joined !== q) {
           try {
             const dj = await yahooSearch(env, { query: joined, results: "100", condition: "new" });
             const seenJ = new Set(allHits.map(h => h.url));
