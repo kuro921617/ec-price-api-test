@@ -319,7 +319,7 @@ async function checkFestItem(env, sellerId, itemUrl) {
   let result = null;
   try {
     const res = await fetch(target, { headers: { "user-agent": BONUS_UA, "accept-language": "ja" },
-      signal: AbortSignal.timeout(8000) });
+      signal: AbortSignal.timeout(4000) });
     if (res.ok) {
       const html = await res.text();
       const m = html.match(/"title":"[^"]*超PayPay祭[^"]*","url":"https:\/\/shopping\.yahoo\.co\.jp\/promotion\/sale\/ppf\/","point":(\d+),"ratio":([\d.]+)/)
@@ -347,8 +347,8 @@ async function annotateFestItems(env, rows) {
   }
   const judged = new Map();
   const entries = [...samples.entries()];
-  for (let i = 0; i < entries.length; i += 5) {
-    const batch = entries.slice(i, i + 5);
+  for (let i = 0; i < entries.length; i += 10) {
+    const batch = entries.slice(i, i + 10);
     const results = await Promise.all(batch.map(([sid, r]) =>
       checkFestItem(env, sid, r.url).catch(() => null)));
     batch.forEach(([sid], j) => { if (results[j] && results[j].target !== null) judged.set(sid, results[j]); });
