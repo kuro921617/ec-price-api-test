@@ -319,7 +319,7 @@ function unwrapItemUrl(url) {
 }
 async function checkFestItem(env, sellerId, itemUrl) {
   const today = jstDateKey();
-  const cacheKey = sellerId ? "festitem2:" + today + ":" + sellerId : null;
+  const cacheKey = sellerId ? "festitem3:" + today + ":" + sellerId : null;
   if (env.WATCH_KV && cacheKey) {
     const cached = await env.WATCH_KV.get(cacheKey, "json").catch(() => null);
     if (cached) return cached;
@@ -350,9 +350,11 @@ async function checkFestItem(env, sellerId, itemUrl) {
         bonusPoint: sumParts(/ボーナスストア/),
         festPoint: sumParts(/超PayPay祭/),
       };
+      // クーポン有無（金額・条件は未ログインでは取れないことが多いため有無のみ）
+      const coupon = /"isCoupon":true/.test(html);
       result = m
-        ? { target: true, point: Number(m[1]), ratio: Number(m[2]), breakdown, checkedAt: new Date().toISOString() }
-        : { target: false, breakdown, checkedAt: new Date().toISOString() };
+        ? { target: true, point: Number(m[1]), ratio: Number(m[2]), breakdown, coupon, checkedAt: new Date().toISOString() }
+        : { target: false, breakdown, coupon, checkedAt: new Date().toISOString() };
     }
   } catch (e) { result = null; }
   if (env.WATCH_KV && cacheKey) {
@@ -394,6 +396,7 @@ async function annotateFestItems(env, rows) {
       r.festPoint = j.target && j.breakdown ? Math.floor(j.breakdown.festPoint * scale) : (j.target ? j.point : null);
       r.payPoint = j.breakdown && j.breakdown.payPoint ? Math.floor(j.breakdown.payPoint * scale) : null;
       r.bonusPoint = j.breakdown && j.breakdown.bonusPoint ? Math.floor(j.breakdown.bonusPoint * scale) : null;
+      r.coupon = j.coupon === true;
     }
   }
   return { date: jstDateKey(), sampledStores: samples.size, checkedStores: judged.size,
