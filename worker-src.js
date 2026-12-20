@@ -202,12 +202,24 @@ async function fetchBonusCategoryStoreIds(eventId, category, cookie) {
   if (data.code !== 0) throw new Error("acstores code " + data.code);
   return extractStoreIds(data.data && data.data.html);
 }
+// ボーナスストアPlusの開催分は日によって切替時刻が異なる
+// (2026-12-20分は12/21 02:59まで、12/21分は12/21 03:00開始。公式確認)。
+// 0時に取得した一覧を当日分として03:00以降も使い続けると前日分の判定になるため、
+// 03:00をまたいだキャッシュは再取得する。
+function bonusCacheStale(cached) {
+  if (!cached || !cached.fetchedAt) return true;
+  const jstNow = Date.now() + 9 * 3600 * 1000;
+  const boundary = Math.floor(jstNow / 86400000) * 86400000 + 3 * 3600 * 1000; // 当日03:00 JST (JST換算epoch)
+  const fetchedJst = Date.parse(cached.fetchedAt) + 9 * 3600 * 1000;
+  return fetchedJst < boundary && jstNow >= boundary;
+}
 async function refreshBonusStores(env) {
   if (!env.WATCH_KV) return null;
   const today = jstDateKey();
   const cached = await env.WATCH_KV.get("bonus:" + today, "json");
-  if (cached && cached.stores && Object.keys(cached.stores).length) return cached;
-  if (await env.WATCH_KV.get("bonus:fail:" + today)) return null;
+  if (cached && cached.stores && Object.keys(cached.stores).length && !bonusCacheStale(cached)) return cached;
+  const failKey = "bonus:fail:" + today + (new Date(Date.now() + 9 * 3600 * 1000).getUTCHours() < 3 ? ":pre3" : ":post3");
+  if (await env.WATCH_KV.get(failKey)) return cached && !bonusCacheStale(cached) ? cached : null;
   try {
     const pageRes = await fetch("https://shopping.yahoo.co.jp/promotion/campaign/bsplus/",
       { headers: { "user-agent": BONUS_UA } });
@@ -236,7 +248,7 @@ async function refreshBonusStores(env) {
     await env.WATCH_KV.put("bonus:" + today, JSON.stringify(data), { expirationTtl: 86400 * 2 });
     return data;
   } catch (e) {
-    await env.WATCH_KV.put("bonus:fail:" + today, String(e && e.message || e), { expirationTtl: 3600 });
+    await env.WATCH_KV.put(failKey, String(e && e.message || e), { expirationTtl: 3600 });
     return null;
   }
 }
@@ -244,7 +256,7 @@ async function loadBonusStores(env) {
   if (!env.WATCH_KV) return null;
   const today = jstDateKey();
   const cached = await env.WATCH_KV.get("bonus:" + today, "json");
-  if (cached && cached.date === today && cached.stores && Object.keys(cached.stores).length) return cached;
+  if (cached && cached.date === today && cached.stores && Object.keys(cached.stores).length && !bonusCacheStale(cached)) return cached;
   return refreshBonusStores(env);
 }
 function annotateBonus(rows, bonusData) {
