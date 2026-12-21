@@ -159,7 +159,7 @@ async function checkWatches(env){
           ? `${first.w.name} 実質約${first.effToday.toLocaleString()}円${first.reasons.length?'（'+first.reasons.join('／')+'）':''}`
           : notes.map(n=>`${n.w.name} 実質約${n.effToday.toLocaleString()}円`).join('、');
         const msg={title:'お得に買えるタイミングです',body,
-          url:'https://kuro921617.github.io/ec-price-api-test/search.html?q='+encodeURIComponent(first.w.query)};
+          url:'https://kaidoki-lab.pages.dev/search.html?q='+encodeURIComponent(first.w.query)};
         await env.WATCH_KV.put('msg:'+id,JSON.stringify(msg),{expirationTtl:86400*3});
         const st=await sendPush(env,rec.subscription);
         if(st===404||st===410){await env.WATCH_KV.delete(k.name);continue;}
@@ -418,8 +418,10 @@ async function annotateFestItems(env, rows) {
 
 async function handleRequest(request, env) {
     const url = new URL(request.url);
+    const reqOrigin = request.headers.get("origin") || "";
+    const allowOrigin = ["https://kaidoki-lab.pages.dev", "https://kuro921617.github.io"].includes(reqOrigin) ? reqOrigin : "https://kaidoki-lab.pages.dev";
     const headers = { "content-type": "application/json; charset=utf-8",
-      "access-control-allow-origin": "https://kuro921617.github.io", "cache-control": "no-store" };
+      "access-control-allow-origin": allowOrigin, "cache-control": "no-store" };
     if (request.method === "OPTIONS") return new Response(null, { headers: { ...headers, "access-control-allow-methods": "GET,POST,OPTIONS", "access-control-allow-headers": "content-type" } });
     if (url.pathname === "/watch" && request.method === "POST") {
       if (!env.WATCH_KV) return new Response(JSON.stringify({ error: "kv not configured" }), { status: 503, headers });
@@ -452,7 +454,7 @@ async function handleRequest(request, env) {
     if (url.pathname === "/push-message") {
       const id = url.searchParams.get("id") || "";
       const msg = env.WATCH_KV ? await env.WATCH_KV.get("msg:" + id, "json") : null;
-      return new Response(JSON.stringify(msg || { title: "お得情報", body: "見守り中の商品を確認してください", url: "https://kuro921617.github.io/ec-price-api-test/search.html" }), { headers });
+      return new Response(JSON.stringify(msg || { title: "お得情報", body: "見守り中の商品を確認してください", url: "https://kaidoki-lab.pages.dev/search.html" }), { headers });
     }
     if (url.pathname === "/suggest") {
       const sq = normalizeQuery(url.searchParams.get("q") || "").slice(0, 80);
