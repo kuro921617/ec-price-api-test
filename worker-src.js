@@ -44,9 +44,12 @@ function matchHits(hits, q) {
   const variants = ["max", "plus", "mini", "ultra", "lite", "pro"];
   // ブランド名1語だけの検索では派生名を除外しない（Anker Pro等を落とさない）
   const excludedVariants = tokens.length >= 2 ? variants.filter(v => !tokens.includes(v)) : [];
+  // 日本語の語もAND条件にする（例: 「WF-1000XM6 ブラック」は商品名にブラックを含むものだけ）
+  const jpWords = q.match(/[\u3040-\u30ff\u4e00-\u9fff]{2,}/g) || [];
   return hits.filter(h => {
     const raw = h.name || "";
     const name = raw.toLowerCase().replace(/[\s\-_]/g, "");
+    if (jpWords.length && !jpWords.every(w => raw.includes(w))) return false;
     if (excludedVariants.some(v => new RegExp(`(^|[^a-z])${v}([^a-z]|$)`).test(raw.toLowerCase()))) return false;
     if (!tokens.length) return raw.replace(/\s+/g, "").includes(q.replace(/\s+/g, ""));
     if (tokens.length <= 1) return true;
