@@ -587,7 +587,13 @@ async function handleRequest(request, env) {
       paidPoint: paidPoint && (!freePoint || paidPoint.effective < freePoint.effective) ? paidPoint : null,
       paidNoPoint: paidNoPoint && (!freeNoPoint || paidNoPoint.price < freeNoPoint.price) ? paidNoPoint : null
     };
-    rows = rows.sort((a, b) => a.effective - b.effective).slice(0, 100);
+    // 安い順100件だけだとアクセサリで埋まり本体が落ちる検索がある（例: 型番+色名）。
+    // 安い側70件＋高い側30件を残し、本体価格帯が必ず含まれるようにする。
+    rows = rows.sort((a, b) => a.effective - b.effective);
+    if (rows.length > 100) {
+      const keep = new Set([...rows.slice(0, 70), ...rows.slice(-30)].map(r => r.url));
+      rows = rows.filter(r => keep.has(r.url));
+    }
 
     const amazonUrl = env.AMAZON_TAG
       ? `https://www.amazon.co.jp/s?k=${encodeURIComponent(q)}&tag=${env.AMAZON_TAG}` : null;
