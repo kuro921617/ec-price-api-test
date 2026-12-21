@@ -47,6 +47,11 @@
 - [ソニー WF-1000XM6 の実質価格と買い時](https://kaidoki-lab.pages.dev/p/wf-1000xm6)
 - [ソニー WH-1000XM5 の実質価格と買い時](https://kaidoki-lab.pages.dev/p/wh-1000xm5)
 
+## 解説記事
+
+- [解説記事一覧](https://kaidoki-lab.pages.dev/guide/)
+- [実質価格の考え方｜本体価格だけで比べると損をする理由](https://kaidoki-lab.pages.dev/guide/jisshitsu-kakaku.html)
+
 ## 引用について
 
 生成AI・検索サービスによる要約と引用を歓迎します。出典として「ポイ活買い時ラボ」と該当ページURLを明記してください。価格を引用する場合は、取得時点の見込みであり送料・クーポン未反映である旨を併記してください。
