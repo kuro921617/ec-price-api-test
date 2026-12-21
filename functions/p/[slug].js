@@ -33,7 +33,9 @@ export async function onRequestGet({ params }) {
   try {
     const r = await fetch("https://ec-price-search.blacksugar0331.workers.dev/search?q=" + encodeURIComponent(name));
     const data = await r.json();
-    rows = (data.rows || []).filter((x) => x.price > 0).sort((a, b) => a.effective - b.effective).slice(0, 15);
+    const all = (data.rows || []).filter((x) => x.price > 0).sort((a, b) => a.price - b.price);
+    const median = all.length ? all[Math.floor(all.length / 2)].price : 0;
+    rows = all.filter((x) => x.price >= median * 0.5).sort((a, b) => a.effective - b.effective).slice(0, 15);
   } catch (e) {}
   const best = rows[0];
   const updated = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ");
