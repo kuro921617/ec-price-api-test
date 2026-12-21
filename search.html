@@ -400,7 +400,8 @@ document.getElementById('f').addEventListener('submit', async (e) => {
   history.replaceState(null, '', location.pathname + '?q=' + encodeURIComponent(q));
   document.title = q + ' の実質価格比較 | ポイ活買い時ラボ';
   try {
-    const hist = JSON.parse(localStorage.getItem('searchHistory') || '[]').filter(x => x !== q);
+    const norm = x => String(x).trim().toLowerCase().replace(/[\s\u3000]+/g, ' ');
+    const hist = JSON.parse(localStorage.getItem('searchHistory') || '[]').filter(x => norm(x) !== norm(q));
     hist.unshift(q); localStorage.setItem('searchHistory', JSON.stringify(hist.slice(0, 8)));
     renderHistory();
   } catch (err) {}
@@ -475,7 +476,8 @@ document.getElementById('f').addEventListener('submit', async (e) => {
 });
 function renderHistory() {
   try {
-    const hist = JSON.parse(localStorage.getItem('searchHistory') || '[]');
+    const seen = new Set();
+    const hist = JSON.parse(localStorage.getItem('searchHistory') || '[]').filter(x => { const k = String(x).trim().toLowerCase().replace(/[\s\u3000]+/g, ' '); if (!k || seen.has(k)) return false; seen.add(k); return true; });
     const row = document.getElementById('historyRow');
     if (!hist.length) { row.style.display = 'none'; return; }
     row.style.display = '';
