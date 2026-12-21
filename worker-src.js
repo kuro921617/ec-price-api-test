@@ -459,6 +459,17 @@ async function handleRequest(request, env) {
         return new Response(JSON.stringify({ suggestions: [] }), { headers });
       }
     }
+    if (url.pathname === "/pv") {
+      // アクセス集計（個人情報なし、日単位カウントのみ）
+      try {
+        const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+        const path = (url.searchParams.get("path") || "/").slice(0, 80);
+        const key = "pv:" + day + ":" + path;
+        const cur = Number(await env.WATCH_KV.get(key)) || 0;
+        await env.WATCH_KV.put(key, String(cur + 1), { expirationTtl: 86400 * 400 });
+      } catch (e) {}
+      return new Response(null, { status: 204, headers });
+    }
     if (url.pathname === "/health") return new Response(JSON.stringify({ ok: true }), { headers });
     if (url.pathname !== "/search") return new Response("not found", { status: 404 });
     const q = normalizeQuery(url.searchParams.get("q") || "");
