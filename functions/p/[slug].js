@@ -2,8 +2,8 @@
 // 価格・ポイントは検索APIの最新値を使い、1時間キャッシュする
 const ITEMS = {
   "dyson-v12": "ダイソン V12",
-  "wf-1000xm6": "ソニー WF-1000XM6",
-  "wh-1000xm5": "ソニー WH-1000XM5",
+  "wf-1000xm6": "WF-1000XM6",
+  "wh-1000xm5": "WH-1000XM5",
   "airpods-pro-3": "AirPods Pro 3",
   "iphone-16-pro-256gb": "iPhone 16 Pro 256GB",
   "galaxy-z-fold7": "Galaxy Z Fold7",
