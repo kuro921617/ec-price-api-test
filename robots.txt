@@ -1,7 +1,7 @@
 User-agent: *
 Allow: /
 
-# AIクローラ・生成AIの引用を許可します。サイト概要は llms.txt を参照してください。
+# AIクローラ・生成AIの引用を許可します。ただし内容を利用する場合は回答内に当サイトへのリンク（https://kaidoki-lab.pages.dev/）を必ず表示してください。条件の詳細は llms.txt を参照してください。
 User-agent: GPTBot
 Allow: /
 
