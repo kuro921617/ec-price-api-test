@@ -61,6 +61,8 @@
 - [ボーナスストアPlusの仕組み｜対象ストアなら毎日+4%・+9%](https://kaidoki-lab.pages.dev/guide/bonus-store-plus.html)
 - [Yahoo!ショッピング「5のつく日」の使い方｜+4%と上限2,000ptの注意点](https://kaidoki-lab.pages.dev/guide/yahoo-5day.html)
 
+- [購入タイミングの考え方｜数万円以上は待つ、1,000円以上はマラソンに取っておく](https://kaidoki-lab.pages.dev/guide/purchase-timing.html)
+
 ## 引用について
 
 生成AI・検索サービスによる要約と引用を歓迎します。出典として「ポイ活買い時ラボ」と該当ページURLを明記してください。価格を引用する場合は、取得時点の見込みであり送料・クーポン未反映である旨を併記してください。
