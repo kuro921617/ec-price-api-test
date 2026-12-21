@@ -112,7 +112,7 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 <h1>ポイ活買い時ラボ</h1>
 <p class="note">実質価格で一番お得なタイミング</p>
 <form id="f"><input id="q" placeholder="型番・JANコード・商品名" aria-label="検索語"><button type="submit">検索</button></form>
-<p><button id="watchBtn" type="button">この商品がお得になったら通知する</button> <span id="watchMsg" class="note"></span></p>
+<p><button id="watchBtn" type="button">この商品がお得になったら通知する</button> <button id="unwatchBtn" type="button">通知を解除する</button> <span id="watchMsg" class="note"></span></p>
 <p id="shareRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><span class="note">この検索結果を共有:</span> <a id="shareLine" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #06c755;border-radius:8px;background:#06c755;color:#fff;font-weight:bold;text-decoration:none">LINEで共有</a> <button id="shareCopy" type="button" style="padding:8px 14px;border:1px solid #888;border-radius:8px;background:#fff;font-weight:bold;cursor:pointer">リンクをコピー</button> <button id="shareNative" type="button" style="display:none;padding:8px 14px;border:1px solid #06c;border-radius:8px;background:#eaf4ff;color:#06c;font-weight:bold;cursor:pointer">共有</button> <span id="shareMsg" class="note"></span></p>
 
 <p id="historyRow" class="note" style="display:none">最近の検索: <span id="historyChips"></span></p>
@@ -185,7 +185,7 @@ function campaignCell(r, plan) {
   today.push(`PayPay残高・LINE連携 <strong>+${paySavingOf(r).toLocaleString()}pt</strong>${r.payPoint != null ? "（商品ページ内訳）" : "（内訳推定）"}`);
   const cardMax = paySavingOf(r);
   const todaySaving = todaySavingOf(r, plan);
-  boxes.push({ label: "今日", eff: r.effective - todaySaving, lines: today });
+  boxes.push({ label: "今日買うと（決済分込み）", eff: r.effective - todaySaving, lines: today });
   // 超PayPay祭
   if (plan.fest && r.festTarget === true && plan.fest.rate) {
     boxes.push({ label: plan.fest.label, eff: r.effective - festSavingOf(r, plan) - cardMax, lines: [`超PayPay祭 BONUS対象 <strong>+${festSavingOf(r, plan).toLocaleString()}pt</strong>（合計${plan.fest.rate === 7 ? "2万円" : "5,000円"}以上・要エントリー）`] });
@@ -266,7 +266,7 @@ function renderResult() {
     const minEffective = display.length ? Math.min(...display.map(({ row }) => row._best)) : 0;
     const table = `<h2>検索結果（おすすめ日の実質価格の安い順）</h2>${data.fetchedAt ? `<p class="note">価格取得: ${new Date(data.fetchedAt).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })}（日本時間）。価格・ポイントは変動します。</p>` : ""}<div style="overflow-x:auto"><table>
       <colgroup><col style="width:88px"><col><col style="width:140px"><col style="width:100px"><col style="width:100px"><col style="width:134px"><col style="width:70px"><col style="width:250px"></colgroup>
-      <caption class="sr-only">店舗別の実質価格比較</caption><tr><th scope="col">商品</th><th scope="col">商品名</th><th scope="col">店舗</th><th scope="col">本体価格</th><th scope="col">ポイント還元</th><th scope="col">実質価格</th><th scope="col">送料別</th><th scope="col">おすすめ購入日・キャンペーン</th></tr>` +
+      <caption class="sr-only">店舗別の実質価格比較</caption><tr><th scope="col">商品</th><th scope="col">商品名</th><th scope="col">店舗</th><th scope="col">本体価格</th><th scope="col">ポイント還元</th><th scope="col">実質価格<br><span class="note">店舗ポイント後</span></th><th scope="col">送料別</th><th scope="col">おすすめ購入日・キャンペーン</th></tr>` +
       display.map(({ row: r, tags }) => {
         const plan = campaignPlan(r.price); const s = plan.best ? plan.best.saving : 0;
         const chips = tags
@@ -277,7 +277,7 @@ function renderResult() {
         <td class="seller"><a href="${r.url}" rel="nofollow sponsored">${esc(r.seller)}</a><span class="sub">${r.mallLabel || "Yahoo!ショッピング"}</span>${r.bonusRate ? `<span class="bonusTag">ボーナスストアPlus +${r.bonusRate}%対象</span>` : ""}${r.coupon ? `<span class="bonusTag">クーポンあり（詳細は商品ページで確認）</span>` : ""}</td>
         <td class="num">${r.price.toLocaleString()}円${r.premiumPrice && r.premiumPrice !== r.price ? `<span class="sub">プレミアム ${r.premiumPrice.toLocaleString()}円</span>` : ""}${r.discountedPrice ? `<span class="sub">割引 ${r.discountedPrice.toLocaleString()}円</span>` : ""}</td>
         <td class="num">${r.point.toLocaleString()}pt${r.pointTimes ? `<span class="sub">${r.pointTimes}倍</span>` : ""}${r.premiumPoint && r.premiumPoint !== r.point ? `<span class="sub">プレミアム ${r.premiumPoint.toLocaleString()}pt</span>` : ""}</td>
-        <td class="num"><span class="effBig">実質 ${r.effective.toLocaleString()}円</span><span class="diffSub">${r._best === minEffective ? "最安（おすすめ日込）" : `最安との差 +${(r._best - minEffective).toLocaleString()}円（おすすめ日込）`}</span>${r.bonusRate ? `<span class="todaySub">今日は約<strong>${(r.effective - todaySavingOf(r, plan)).toLocaleString()}円</strong><br>（ボーナス+${r.bonusRate}%・カード決済込み・要エントリー）</span>` : ""}</td>
+        <td class="num"><span class="effBig">${r.effective.toLocaleString()}円</span><span class="sub">本体−店舗ポイント</span><span class="diffSub">${r._best === minEffective ? "最安（おすすめ日込）" : `最安との差 +${(r._best - minEffective).toLocaleString()}円（おすすめ日込）`}</span>${r.bonusRate ? `<span class="todaySub">今日は約<strong>${(r.effective - todaySavingOf(r, plan)).toLocaleString()}円</strong><br>（ボーナス+${r.bonusRate}%・カード決済込み・要エントリー）</span>` : ""}</td>
         <td style="white-space:nowrap">${r.shippingFree ? "" : '<span style="color:#c00;font-weight:bold">送料別</span>'}</td>
         <td class="num" style="text-align:left;white-space:normal">${campaignCell(r, plan)}</td></tr>`;
       }).join("") + "</table></div>";
@@ -340,6 +340,21 @@ async function saveWatchId(id) {
     req.onerror = () => res();
   });
 }
+document.getElementById('unwatchBtn').addEventListener('click', async () => {
+  const msg = document.getElementById('watchMsg');
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = reg ? await reg.pushManager.getSubscription() : null;
+    if (!sub) { msg.textContent = 'このブラウザに通知設定はありません。'; return; }
+    const r = await fetch('https://ec-price-search.blacksugar0331.workers.dev/unwatch', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ subscription: sub.toJSON() })
+    });
+    if (!r.ok) throw new Error(r.status);
+    await sub.unsubscribe();
+    msg.textContent = '通知を解除しました。サーバー側の購読情報も削除しました。';
+  } catch (e) { msg.textContent = '解除に失敗しました: ' + e.message; }
+});
 document.getElementById('watchBtn').addEventListener('click', async () => {
   const msg = document.getElementById('watchMsg');
   const q = document.getElementById('q').value.trim();

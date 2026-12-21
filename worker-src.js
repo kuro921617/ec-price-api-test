@@ -440,6 +440,15 @@ async function handleRequest(request, env) {
       await env.WATCH_KV.put("watch:" + id, JSON.stringify(rec));
       return new Response(JSON.stringify({ ok: true, id }), { headers });
     }
+    if (url.pathname === "/unwatch" && request.method === "POST") {
+      if (!env.WATCH_KV) return new Response(JSON.stringify({ error: "kv not configured" }), { status: 503, headers });
+      const body = await request.json().catch(() => null);
+      if (!body?.subscription?.endpoint) return new Response(JSON.stringify({ error: "bad request" }), { status: 400, headers });
+      const id = await sha256hex(body.subscription.endpoint);
+      await env.WATCH_KV.delete("watch:" + id);
+      await env.WATCH_KV.delete("msg:" + id);
+      return new Response(JSON.stringify({ ok: true }), { headers });
+    }
     if (url.pathname === "/push-message") {
       const id = url.searchParams.get("id") || "";
       const msg = env.WATCH_KV ? await env.WATCH_KV.get("msg:" + id, "json") : null;
