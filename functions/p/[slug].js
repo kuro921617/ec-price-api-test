@@ -24,6 +24,9 @@ const ITEMS = {
 };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const yen = (n) => Number(n).toLocaleString("ja-JP") + "円";
+// 全価格で条件を統一する: 実質価格は常に決済分（PayPay残高0.5%+LINE連携2.5%）と
+// 当日ボーナス分まで差し引いた「今日の実質価格」。実測内訳があれば実測値を使う。
+const todayEff = (x) => x.effective - (x.bonusPoint || 0) - (x.payPoint != null ? x.payPoint : Math.floor(x.price * 0.005) + Math.floor(Math.floor(x.price / 1.1) * 0.025));
 
 export async function onRequestGet({ params }) {
   const slug = String(params.slug || "").replace(/\.html$/, "");
@@ -35,16 +38,16 @@ export async function onRequestGet({ params }) {
     const data = await r.json();
     const all = (data.rows || []).filter((x) => x.price > 0).sort((a, b) => a.price - b.price);
     const maxPrice = all.length ? all[all.length - 1].price : 0;
-    rows = all.filter((x) => x.price >= maxPrice * 0.35).sort((a, b) => a.effective - b.effective).slice(0, 15);
+    rows = all.filter((x) => x.price >= maxPrice * 0.35).sort((a, b) => todayEff(a) - todayEff(b)).slice(0, 15);
   } catch (e) {}
   const best = rows[0];
   const updated = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ");
   const desc = best
-    ? `${name}の実質価格比較。最安は${best.seller}の実質${yen(best.effective)}（本体${yen(best.price)}−ポイント還元）。5のつく日・ボーナスストアPlusなどキャンペーン込みの買い時も確認できます。`
+    ? `${name}の実質価格比較。最安は${best.seller}の実質約${yen(todayEff(best))}（本体${yen(best.price)}−店舗ポイント−決済分、今日・決済分込み）。5のつく日・ボーナスストアPlusなどキャンペーン込みの買い時も確認できます。`
     : `${name}の実質価格比較と買い時。ポイント還元込みの実質負担額で店舗を比較できます。`;
   const table = rows.length
-    ? `<table><tr><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格</th><th>送料</th></tr>` +
-      rows.map((x) => `<tr><td><a href="${esc(x.url)}" rel="nofollow sponsored" target="_blank">${esc(x.seller)}</a></td><td class="num">${yen(x.price)}</td><td class="num">${Number(x.point || 0).toLocaleString("ja-JP")}pt</td><td class="num"><strong>${yen(x.effective)}</strong></td><td>${x.shippingFree ? "無料" : "送料別"}</td></tr>`).join("") +
+    ? `<table><tr><th>店舗</th><th>本体価格</th><th>ポイント還元</th><th>実質価格（今日・決済分込み）</th><th>送料</th></tr>` +
+      rows.map((x) => `<tr><td><a href="${esc(x.url)}" rel="nofollow sponsored" target="_blank">${esc(x.seller)}</a></td><td class="num">${yen(x.price)}</td><td class="num">${Number(x.point || 0).toLocaleString("ja-JP")}pt</td><td class="num"><strong>約${yen(todayEff(x))}</strong></td><td>${x.shippingFree ? "無料" : "送料別"}</td></tr>`).join("") +
       `</table>`
     : `<p>現在、価格情報を取得できませんでした。検索ページでご確認ください。</p>`;
   const html = `<!DOCTYPE html>
@@ -66,7 +69,7 @@ export async function onRequestGet({ params }) {
 <p><a href="/">ポイ活買い時ラボ トップへ戻る</a></p>
 <h1>${esc(name)} の実質価格と買い時</h1>
 <p>${esc(desc)}</p>
-<p class="note">価格・ポイント還元は${updated}時点の取得値です。実質価格＝本体価格−ポイント還元（1pt=1円、店舗ポイント後）。送料別の店舗は送料を含みません。キャンペーン上乗せ込みのおすすめ購入日は検索ページで確認できます。</p>
+<p class="note">価格・ポイント還元は${updated}時点の取得値です。実質価格＝本体価格−店舗ポイント−決済分（PayPay残高・LINE連携、1pt=1円）。全店舗で同じ条件で計算しています。送料別の店舗は送料を含みません。キャンペーン上乗せ込みのおすすめ購入日は検索ページで確認できます。</p>
 ${table}
 <p><a class="cta" href="/search.html?q=${encodeURIComponent(name)}">キャンペーン込みの買い時を見る</a></p>
 <p><strong>価格・ポイント還元・キャンペーン条件等の情報が正しいかどうかは、必ずリンク先の販売ページで確認してから購入してください。</strong></p>
