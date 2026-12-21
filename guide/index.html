@@ -4,8 +4,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>解説記事一覧 | ポイ活買い時ラボ</title>
 <link rel="canonical" href="https://kaidoki-lab.pages.dev/guide/">
-<meta name="description" content="ポイ活買い時ラボの解説記事一覧です。実質価格の考え方、キャンペーンの使い方、カード別・最適な買い方を解説します。">
-<style>body{font-family:"BIZ UDGothic","Hiragino Sans",sans-serif;max-width:860px;margin:0 auto;padding:16px;line-height:1.8;color:#222}h1{font-size:1.4rem}a{color:#06c}.note{color:#555;font-size:.9rem}</style>
+<meta name="description" content="ポイ活買い時ラボの解説記事一覧です。実質価格の考え方、キャンペーンの使い方、カード別・最適な買い方を、タグと日付で探せます。">
+<style>
+body{font-family:"BIZ UDGothic","Hiragino Sans",sans-serif;max-width:860px;margin:0 auto;padding:16px;line-height:1.8;color:#222}
+h1{font-size:1.4rem;margin-bottom:4px}h2{font-size:1.1rem;border-bottom:2px solid #f60;padding-bottom:4px;margin-top:32px}
+a{color:#06c}.note{color:#555;font-size:.9rem}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tagbtn{font:inherit;font-size:.9rem;padding:4px 14px;border:1px solid #f60;border-radius:999px;background:#fff;color:#c50;cursor:pointer}
+.tagbtn.on{background:#f60;color:#fff;font-weight:bold}
+.card{border:1px solid #ddd;border-radius:10px;padding:14px 18px;margin:12px 0;background:#fff}
+.card h3{margin:0 0 6px;font-size:1.05rem}.card p{margin:4px 0}
+.meta{color:#555;font-size:.85rem}
+.pill{display:inline-block;background:#fff3e6;color:#c50;border-radius:999px;padding:0 10px;margin-right:6px;font-size:.8rem}
+.archive{color:#555;font-size:.95rem}
+</style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ポイ活買い時ラボ","item":"https://kaidoki-lab.pages.dev/"},{"@type":"ListItem","position":2,"name":"解説記事","item":"https://kaidoki-lab.pages.dev/guide/"}]}</script>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-KTZQJ9HK23"></script>
@@ -14,11 +26,38 @@
 <body>
 <p><a href="../">ポイ活買い時ラボ トップへ戻る</a></p>
 <h1>解説記事</h1>
-<ul>
-<li><a href="jisshitsu-kakaku.html">実質価格の考え方｜本体価格だけで比べると損をする理由</a>（2026年12月21日）</li>
-</ul>
+<p class="note">実質価格の考え方、キャンペーンの使い方、カード別・最適な買い方を解説します。タグで絞り込めます。</p>
+
+<div class="tags" id="tagbar">
+<button class="tagbtn on" data-tag="">すべて</button>
+<button class="tagbtn" data-tag="実質価格">実質価格</button>
+<button class="tagbtn" data-tag="キャンペーン">キャンペーン</button>
+<button class="tagbtn" data-tag="買い方">買い方</button>
+</div>
+
+<h2>2026年12月</h2>
+<article class="card" data-tags="実質価格 買い方">
+<h3><a href="jisshitsu-kakaku.html">実質価格の考え方｜本体価格だけで比べると損をする理由</a></h3>
+<p class="meta">2026年12月21日</p>
+<p>本体価格が安い店舗がポイント込みでは高い逆転の具体例と、上限・対象金額・送料・クーポン・ポイント期限の注意点を解説します。</p>
+<p><span class="pill">実質価格</span><span class="pill">買い方</span></p>
+</article>
+
+<h2>アーカイブ</h2>
+<p class="archive">2026年12月（1件）</p>
+
 <p style="font-weight:bold">価格・ポイント還元・キャンペーン条件等の情報が正しいかどうかは、必ずリンク先の販売ページで確認してから購入してください。</p>
 <p><a href="../privacy.html">プライバシーポリシー・運営者情報</a></p>
-<script>try{navigator.sendBeacon("https://ec-price-search.blacksugar0331.workers.dev/pv?path="+encodeURIComponent(location.pathname))}catch(e){}</script>
+<script>
+document.getElementById('tagbar').addEventListener('click',function(e){
+  var b=e.target.closest('.tagbtn'); if(!b) return;
+  document.querySelectorAll('.tagbtn').forEach(function(x){x.classList.toggle('on',x===b)});
+  var t=b.dataset.tag;
+  document.querySelectorAll('.card').forEach(function(c){
+    c.style.display=(!t||c.dataset.tags.split(' ').indexOf(t)>=0)?'':'none';
+  });
+});
+try{navigator.sendBeacon("https://ec-price-search.blacksugar0331.workers.dev/pv?path="+encodeURIComponent(location.pathname))}catch(e){}
+</script>
 </body>
 </html>
