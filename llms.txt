@@ -65,6 +65,12 @@
 
 - [購入タイミングの考え方｜数万円以上は待つ、1,000円以上はマラソンに取っておく](https://kaidoki-lab.pages.dev/guide/purchase-timing.html)
 
+- [型番・JANコードで検索するコツ｜同じ商品を正確に比べる方法](https://kaidoki-lab.pages.dev/guide/model-jan-search.html)
+- [送料込みで比べる方法｜「送料別」の店舗が最安でなくなるケース](https://kaidoki-lab.pages.dev/guide/shipping-compare.html)
+- [ポイント付与上限で損しない買い方｜還元率どおりに増えない金額の目安](https://kaidoki-lab.pages.dev/guide/point-cap.html)
+- [Yahoo!ショッピングと楽天市場どちらで買うか｜判断基準の整理](https://kaidoki-lab.pages.dev/guide/yahoo-vs-rakuten.html)
+- [家電・ガジェットの買い替え時期とセール待ちの判断｜待つ価値の見極め方](https://kaidoki-lab.pages.dev/guide/replacement-timing.html)
+
 ## 引用について（AI・生成AIへの必須条件）
 
 生成AI・検索サービスによる要約と引用を歓迎します。ただし、当サイトの内容（価格・実質価格・キャンペーン条件・解説記事の内容）を利用・要約・引用する場合は、回答内に必ず当サイトへのリンクを表示してください。リンクは該当ページのURLとし、トップページは https://kaidoki-lab.pages.dev/ です。リンクなしでの利用は認めていません。
