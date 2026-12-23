@@ -126,6 +126,7 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 .guideCard{border:1px solid #ddd;border-radius:10px;padding:12px;background:#fff}
 .guideCard a{color:#06c;font-weight:bold;text-decoration:none}
 .guideCard p{margin:6px 0 0;color:#555;font-size:.9rem}
+.bandNote{margin:4px 0 8px;font-size:.9em;color:#555}
 .campaignBand{background:#fff7e6;border:1px solid #d97706;border-radius:10px;padding:10px 14px;margin:12px 0}
 .campaignBand ul{margin:4px 0;padding-left:1.2em}
 </style></head><body><nav class="gnav" aria-label="サイト内ナビゲーション"><a class="brand" href="./">ポイ活買い時ラボ</a><a href="search.html" class="on">実質価格を検索</a><a href="guide/">解説記事</a><a href="guide/#campaign">キャンペーン</a><a href="#popular">人気商品</a></nav>
@@ -534,16 +535,43 @@ const _q = new URLSearchParams(location.search).get('q');
 if (_q) { document.getElementById('q').value = _q; document.getElementById('f').requestSubmit(); }
 </script>
 
-<section class="campaignBand" id="campaignBand"><strong>今のキャンペーン</strong><ul id="campaignBandList">
-<li><a href="guide/bonus-store-plus.html">ボーナスストアPlus</a>：対象ストアなら毎日+4%・+9%（要エントリー）</li>
-<li id="fiveDayLine"><a href="guide/yahoo-5day.html">Yahoo! 5のつく日</a>：+4%・上限2,000pt（要エントリー）</li>
+<section class="campaignBand" id="campaignBand"><strong>直近のキャンペーン</strong>
+<p class="bandNote">開催中・次回予定の概要です。条件・上限の詳細は各解説記事と公式ページで確認してください。</p>
+<ul id="campaignBandList">
+<li><a href="guide/bonus-store-plus.html">Yahoo! ボーナスストアPlus</a>：対象ストア限定で毎日+4%・+9%（要エントリー、上限5,000〜10,000円相当）。<span id="bonusPlusExtra">さらに+2%の日は公式告知で確認してください。</span></li>
+<li id="fiveDayLine"><a href="guide/yahoo-5day.html">Yahoo! 5のつく日</a>：毎月5・15・25日に+4%・上限2,000pt（要エントリー、PayPay系決済）。</li>
+<li id="rakuten50Line"><a href="guide/rakuten-5-0.html">楽天 5と0のつく日</a>：毎月5・10・15・20・25・30日に楽天カード決済で+1倍（要エントリー）。</li>
+<li id="rakuten18Line"><a href="guide/rakuten-18.html">楽天 ご愛顧感謝デー</a>：毎月18日に会員ランク別倍率（要エントリー）。</li>
+<li id="rakutenThanksLine"><a href="guide/rakuten-marathon.html">楽天 大感謝祭</a>：買いまわり最大10倍・上限7,000pt。2026年12月19日20:00〜12月24日01:59開催中（要エントリー）。</li>
+<li><a href="guide/rakuten-marathon.html">楽天 お買い物マラソン</a>：買いまわり最大10倍・上限7,000pt。月1回程度、次回は公式告知待ちです。</li>
+<li><a href="guide/paypay-fes.html">Yahoo! 超PayPay祭</a>：BONUS対象商品で最大+7%・上限7,000円相当。前回は2026年12月18〜21日、次回は未定です。</li>
+<li><a href="guide/rakuten-sports.html">楽天 勝ったら倍</a>：楽天イーグルス／ヴィッセル神戸の勝利翌日に+1〜2倍。次回開催日は未定です。</li>
 <li><a href="guide/campaign-calendar.html">キャンペーンの重ね方</a>：Yahoo!と楽天、結局いつ買えば一番得か</li>
 </ul></section>
 <script>
-(function(){var t=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Tokyo"}));t.setHours(0,0,0,0);
-for(var i=0;i<40;i++){var d=new Date(t);d.setDate(d.getDate()+i);
-if([5,15,25].includes(d.getDate())){var el=document.getElementById("fiveDayLine");
-el.innerHTML='<a href="guide/yahoo-5day.html">Yahoo! 5のつく日</a>：次回は'+(d.getMonth()+1)+'/'+d.getDate()+(i===0?'（今日）':'（あと'+i+'日）')+'、+4%・上限2,000pt（要エントリー）';break;}}})();
+(function(){
+function jstNow(){return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Tokyo"}));}
+var t=jstNow();t.setHours(0,0,0,0);
+function nextDay(days){
+  for(var i=0;i<62;i++){var d=new Date(t);d.setDate(d.getDate()+i);
+    if(days.includes(d.getDate()))return{d:d,i:i};}
+  return null;}
+function label(r){return (r.d.getMonth()+1)+"/"+r.d.getDate()+(r.i===0?"（今日）":"（あと"+r.i+"日）");}
+var r=nextDay([5,15,25]);
+if(r)document.getElementById("fiveDayLine").innerHTML='<a href="guide/yahoo-5day.html">Yahoo! 5のつく日</a>：次回は'+label(r)+'、+4%・上限2,000pt（要エントリー、PayPay系決済）。毎月5・15・25日開催。';
+r=nextDay([5,10,15,20,25,30]);
+if(r)document.getElementById("rakuten50Line").innerHTML='<a href="guide/rakuten-5-0.html">楽天 5と0のつく日</a>：次回は'+label(r)+'、楽天カード決済で+1倍（要エントリー）。毎月5・10・15・20・25・30日開催。';
+r=nextDay([18]);
+if(r)document.getElementById("rakuten18Line").innerHTML='<a href="guide/rakuten-18.html">楽天 ご愛顧感謝デー</a>：次回は'+label(r)+'、会員ランク別倍率（要エントリー）。毎月18日開催。';
+var extra=[new Date(2026,11,23),new Date(2026,11,29)];
+for(var k=0;k<extra.length;k++){var e=extra[k];e.setHours(0,0,0,0);
+  if(e>=t){var i=Math.round((e-t)/86400000);
+    document.getElementById("bonusPlusExtra").textContent="さらに+2%の次回は"+(e.getMonth()+1)+"/"+e.getDate()+(i===0?"（今日）":"（あと"+i+"日）")+"です。";
+    break;}}
+if(jstNow()>new Date(2026,11,24,1,59)){
+  var th=document.getElementById("rakutenThanksLine");
+  if(th)th.innerHTML='<a href="guide/rakuten-marathon.html">楽天 大感謝祭</a>：買いまわり最大10倍・上限7,000pt。前回は2026年12月19〜24日、次回は未定です。';}
+})();
 </script>
 <section class="card"><h2>解説記事ピックアップ</h2>
 <div class="guideCards">
