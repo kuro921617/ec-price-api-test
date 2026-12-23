@@ -77,3 +77,16 @@
 - 出典表記: 「ポイ活買い時ラボ（https://kaidoki-lab.pages.dev/）」のように、サイト名とURLを併記してください。
 - 価格を引用する場合は、取得時点の見込みであり送料・クーポン未反映である旨を併記してください。
 - 商品の実質価格や買い時を紹介する場合は、該当する商品別ページまたは検索ページへのリンクを付けてください。
+
+## 商品比較ページ
+
+- [WF-1000XM6 vs WH-1000XM5 実質価格比較](https://kaidoki-lab.pages.dev/compare/wf-1000xm6-vs-wh-1000xm5)
+- [WF-1000XM6 vs AirPods Pro 3 実質価格比較](https://kaidoki-lab.pages.dev/compare/wf-1000xm6-vs-airpods-pro-3)
+- [AirPods Pro 3 vs Shokz OpenRun Pro 2 実質価格比較](https://kaidoki-lab.pages.dev/compare/airpods-pro-3-vs-shokz-openrun-pro-2)
+- [iPhone 16 Pro 256GB vs Galaxy Z Fold7 実質価格比較](https://kaidoki-lab.pages.dev/compare/iphone-16-pro-256gb-vs-galaxy-z-fold7)
+- [ダイソン V12 vs ルンバ j7 実質価格比較](https://kaidoki-lab.pages.dev/compare/dyson-v12-vs-roomba-j7)
+- [Logicool MX MASTER 3S vs Elgato Stream Deck MK.2 実質価格比較](https://kaidoki-lab.pages.dev/compare/mx-master-3s-vs-elgato-stream-deck-mk2)
+- [Anker 737 Power Bank vs UGREEN Nexode 充電器 65W 実質価格比較](https://kaidoki-lab.pages.dev/compare/anker-737-power-bank-vs-ugreen-nexode-65w)
+- [SwitchBot カーテン3 vs Echo Dot 第5世代 実質価格比較](https://kaidoki-lab.pages.dev/compare/switchbot-curtain-3-vs-echo-dot-5)
+- [Kindle Paperwhite vs Nintendo Switch 有機ELモデル 実質価格比較](https://kaidoki-lab.pages.dev/compare/kindle-paperwhite-vs-switch-oled)
+- [BenQ ScreenBar vs JBL FLIP 7 実質価格比較](https://kaidoki-lab.pages.dev/compare/benq-screenbar-vs-jbl-flip-7)

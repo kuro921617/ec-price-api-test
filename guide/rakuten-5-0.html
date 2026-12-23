@@ -28,6 +28,8 @@
 <body><nav class="gnav" aria-label="サイト内ナビゲーション"><a class="brand" href="../">ポイ活買い時ラボ</a><a href="../search.html">実質価格を検索</a><a href="../guide/" class="on">解説記事</a><a href="../guide/#campaign">キャンペーン</a><a href="../#popular">人気商品</a></nav>
 <p><a href="../">ポイ活買い時ラボ トップへ戻る</a>／<a href="./">解説記事一覧</a></p>
 <h1>楽天市場「5と0のつく日」の使い方｜楽天カードとエントリーが条件</h1>
+<div class="nextCampaign" data-kind="rakuten50" style="background:#fff7e6;border:1px solid #d97706;border-radius:10px;padding:10px 14px;margin:12px 0"></div>
+
 <p class="note">公開日: 2026年12月21日　<span class="pill">キャンペーン</span><span class="pill">楽天市場</span><span class="pill">買い方</span></p>
 <p>「5と0のつく日」は楽天市場の定番キャンペーンで、毎月5日・10日・15日・20日・25日・30日の<strong>月6回</strong>開催されます。Yahoo!ショッピングの5のつく日（月3回）より頻度が高いのが特徴です。</p>
 <h2>条件</h2>
@@ -50,5 +52,35 @@
 <p style="font-weight:bold">価格・ポイント還元・キャンペーン条件等の情報が正しいかどうかは、必ずリンク先の販売ページで確認してから購入してください。</p>
 <p><a href="../privacy.html">プライバシーポリシー・運営者情報</a></p>
 <script>try{navigator.sendBeacon("https://ec-price-search.blacksugar0331.workers.dev/pv?path="+encodeURIComponent(location.pathname))}catch(e){}</script>
+<script>
+(function(){
+  var el=document.querySelector('.nextCampaign'); if(!el)return;
+  var now=new Date(Date.now()+9*3600*1000);
+  var y=now.getUTCFullYear(),m=now.getUTCMonth(),d=now.getUTCDate();
+  function fmt(dt){return dt.getUTCFullYear()+'年'+(dt.getUTCMonth()+1)+'月'+dt.getUTCDate()+'日';}
+  function nextOf(days){
+    for(var i=0;i<70;i++){var t=new Date(Date.UTC(y,m,d+i));
+      if(days.indexOf(t.getUTCDate())>=0)return {date:t,inDays:i};}
+    return null;
+  }
+  function label(name,r){
+    if(!r)return '';
+    return name+'の次回は<strong>'+fmt(r.date)+'</strong>'+(r.inDays===0?'（本日開催）':'（あと'+r.inDays+'日）')+'です。';
+  }
+  var kind=el.dataset.kind, txt='';
+  if(kind==='yahoo5')txt=label('Yahoo!ショッピング「5のつく日」',nextOf([5,15,25]));
+  else if(kind==='rakuten50')txt=label('楽天市場「5と0のつく日」',nextOf([5,10,15,20,25,30]));
+  else if(kind==='rakuten18')txt=label('楽天市場「ご愛顧感謝デー」',nextOf([18]));
+  else if(kind==='bonus'){
+    var extra=['2026-12-23','2026-12-29'].filter(function(s){return s>=now.toISOString().slice(0,10);});
+    txt='ボーナスストアPlusは<strong>毎日開催</strong>です。'+(extra.length?'さらに+2%の日は<strong>'+extra[0].replace(/-/g,'/')+'</strong>です。':'さらに+2%の次回日は公式告知で確認してください。');
+  }
+  else if(kind==='calendar'){
+    txt=label('Yahoo!「5のつく日」',nextOf([5,15,25]))+label('楽天「5と0のつく日」',nextOf([5,10,15,20,25,30]))+label('楽天「ご愛顧感謝デー」',nextOf([18]));
+  }
+  else txt='次回の開催日は未定です。公式告知が出たらこの記事とトップの「直近のキャンペーン」欄へ反映します。';
+  el.innerHTML='<strong>次回予定</strong>：'+txt+'<span style="color:#555">（日付は日本時間。条件・上限は公式ページで確認してください）</span>';
+})();
+</script>
 </body>
 </html>
