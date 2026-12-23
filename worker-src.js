@@ -143,11 +143,13 @@ async function checkWatches(env){
           if(fest&&fest.target===true&&rate){saving+=Math.min(Math.floor(taxEx*rate/100),7000);reasons.push('超PayPay祭 BONUS対象 +'+rate+'%、要エントリー');}
         }
         const effToday=best.effective-saving;
-        const dropped=w.baseline&&effToday<=w.baseline*0.97;
+        const th=(typeof w.threshold==='number'&&w.threshold>0&&w.threshold<=50)?w.threshold:3;
+        const dropped=w.baseline&&effToday<=w.baseline*(1-th/100);
         // 通知条件: 3%以上下落／5のつく日（月3回）／超PayPay祭は期間中1回／
         // ボーナス対象化で基準より下がったとき（毎日対象でも繰り返さない）
         const festHit=reasons.some(r=>r.startsWith('超PayPay祭'))&&w.lastFestNotified!=='2026-12';
         const bonusHit=bRate&&w.baseline&&effToday<w.baseline;
+        if(dropped)reasons.unshift('基準価格から'+th+'%以上下落');
         if(dropped||(is5day&&saving>0)||festHit||bonusHit){
           if(festHit)w.lastFestNotified='2026-12';
           notes.push({w,effToday,reasons});
@@ -607,14 +609,16 @@ async function handleRequest(request, env, ctx) {
       const rec = (await env.WATCH_KV.get("watch:" + id, "json")) || { subscription: body.subscription, watches: [] };
       rec.subscription = body.subscription;
       const wq = normalizeQuery(body.query);
+      const thRaw = Number(body.threshold);
+      const threshold = (Number.isFinite(thRaw) && thRaw > 0 && thRaw <= 50) ? thRaw : 3;
       const existing = rec.watches.find(w => w.query === wq);
-      if (existing) { if (body.effective) existing.baseline = body.effective; }
+      if (existing) { if (body.effective) existing.baseline = body.effective; existing.threshold = threshold; }
       else {
         if (rec.watches.length >= 20) return new Response(JSON.stringify({ error: "watch limit (20)" }), { status: 400, headers });
-        rec.watches.push({ query: wq, name: String(body.name || wq).slice(0, 80), baseline: body.effective || null, lastNotified: null });
+        rec.watches.push({ query: wq, name: String(body.name || wq).slice(0, 80), baseline: body.effective || null, threshold, lastNotified: null });
       }
       await env.WATCH_KV.put("watch:" + id, JSON.stringify(rec));
-      return new Response(JSON.stringify({ ok: true, id }), { headers });
+      return new Response(JSON.stringify({ ok: true, id, threshold }), { headers });
     }
     if (url.pathname === "/unwatch" && request.method === "POST") {
       if (!env.WATCH_KV) return new Response(JSON.stringify({ error: "kv not configured" }), { status: 503, headers });

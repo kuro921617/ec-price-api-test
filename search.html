@@ -126,6 +126,7 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 <h1>ポイ活買い時ラボ</h1>
 <p class="note">実質価格で一番お得なタイミング</p>
 <form id="f"><input id="q" placeholder="型番・JANコード・商品名" aria-label="検索語"><button type="submit">検索</button></form>
+<p><label>通知する下落率 <select id="watchThreshold"><option value="1">1%以上</option><option value="2">2%以上</option><option value="3" selected>3%以上</option><option value="5">5%以上</option><option value="10">10%以上</option><option value="15">15%以上</option><option value="20">20%以上</option></select></label> <span class="note">基準価格（設定時点の実質価格）からこの割合以上下がったら通知します。5のつく日などキャンペーン条件でも別途通知します。</span></p>
 <p><button id="watchBtn" type="button">この商品がお得になったら通知する</button> <button id="unwatchBtn" type="button">通知を解除する</button> <span id="watchMsg" class="note"></span></p>
 <p id="shareRow" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><span class="note">この検索結果を共有:</span> <a id="shareLine" href="#" target="_blank" rel="noopener" style="display:inline-block;padding:8px 14px;border:1px solid #06c755;border-radius:8px;background:#06c755;color:#fff;font-weight:bold;text-decoration:none">LINEで共有</a> <button id="shareCopy" type="button" style="padding:8px 14px;border:1px solid #888;border-radius:8px;background:#fff;font-weight:bold;cursor:pointer">リンクをコピー</button> <button id="shareNative" type="button" style="display:none;padding:8px 14px;border:1px solid #06c;border-radius:8px;background:#eaf4ff;color:#06c;font-weight:bold;cursor:pointer">共有</button> <span id="shareMsg" class="note"></span></p>
 
@@ -389,6 +390,7 @@ document.getElementById('unwatchBtn').addEventListener('click', async () => {
     msg.textContent = '通知を解除しました。サーバー側の購読情報も削除しました。';
   } catch (e) { msg.textContent = '解除に失敗しました: ' + e.message; }
 });
+try{const _wt=localStorage.getItem('watchThreshold');if(_wt&&document.querySelector('#watchThreshold option[value="'+_wt+'"]'))document.getElementById('watchThreshold').value=_wt;}catch(e){}
 document.getElementById('watchBtn').addEventListener('click', async () => {
   const msg = document.getElementById('watchMsg');
   const q = document.getElementById('q').value.trim();
@@ -409,14 +411,15 @@ document.getElementById('watchBtn').addEventListener('click', async () => {
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8(VAPID_PUBLIC) });
     const r = await fetch('https://ec-price-search.blacksugar0331.workers.dev/watch', {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ subscription: sub.toJSON(), query: q, name: q,
+      body: JSON.stringify({ subscription: sub.toJSON(), query: q, name: q, threshold: Number(document.getElementById('watchThreshold').value) || 3,
         effective: (window._data && window._data.rows && window._data.rows.length)
           ? Math.min(...window._data.rows.filter(r => r.shippingFree).map(r => r.effective).concat(window._data.rows.map(r => r.effective))) : null })
     });
     const data = await r.json();
     if (!r.ok) throw new Error(data.error || r.status);
     await saveWatchId(data.id);
-    msg.textContent = '通知を設定しました。お得なタイミングになったらお知らせします。';
+    try{localStorage.setItem('watchThreshold',document.getElementById('watchThreshold').value);}catch(e){}
+    msg.textContent = '通知を設定しました。基準価格から'+document.getElementById('watchThreshold').value+'%以上下がったら、また5のつく日などのタイミングでお知らせします。';
   } catch (e) { msg.textContent = '設定に失敗しました: ' + e.message; }
 });
 </script>
