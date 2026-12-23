@@ -48,6 +48,7 @@ a{color:#06c}.note{color:#555;font-size:.9rem}
 <button class="tagbtn" data-tag="楽天市場">楽天市場</button>
 <button class="tagbtn" data-tag="通知">通知</button>
 </div>
+<p class="note" id="tagNote" role="status" aria-live="polite"></p>
 
 <section class="card" id="basic"><h2>買い方の基本</h2><p><a href="jisshitsu-kakaku.html">実質価格の考え方</a>／<a href="purchase-timing.html">購入タイミングの考え方</a>／<a href="model-jan-search.html">型番・JAN検索のコツ</a>／<a href="shipping-compare.html">送料込みで比べる方法</a>／<a href="point-cap.html">ポイント付与上限</a>／<a href="yahoo-vs-rakuten.html">Yahoo!対楽天</a>／<a href="replacement-timing.html">買い替え時期</a></p></section><section class="card" id="campaign"><h2>キャンペーン</h2><p><a href="campaign-calendar.html">キャンペーンの重ね方</a>／<a href="yahoo-5day.html">Yahoo! 5のつく日</a>／<a href="bonus-store-plus.html">ボーナスストアPlus</a>／<a href="paypay-fes.html">超PayPay祭</a>／<a href="rakuten-5-0.html">楽天5と0のつく日</a>／<a href="rakuten-marathon.html">楽天お買い物マラソン</a>／<a href="rakuten-18.html">ご愛顧感謝デー</a>／<a href="rakuten-sports.html">勝ったら倍</a></p></section><section class="card" id="howto"><h2>機能の使い方</h2><p><a href="watch-notification.html">見守り通知の使い方</a></p></section><h2>2026年12月</h2>
 <article class="card" data-tags="通知 買い方 実質価格">
@@ -172,8 +173,17 @@ document.getElementById('tagbar').addEventListener('click',function(e){
   var b=e.target.closest('.tagbtn'); if(!b) return;
   document.querySelectorAll('.tagbtn').forEach(function(x){x.classList.toggle('on',x===b)});
   var t=b.dataset.tag;
-  document.querySelectorAll('.card').forEach(function(c){
-    c.style.display=(!t||c.dataset.tags.split(' ').indexOf(t)>=0)?'':'none';
+  var shown=0;
+  document.querySelectorAll('article.card[data-tags]').forEach(function(c){
+    var hit=(!t||c.dataset.tags.split(' ').indexOf(t)>=0);
+    c.style.display=hit?'':'none';
+    if(hit)shown++;
+  });
+  var note=document.getElementById('tagNote');
+  if(note)note.textContent=t?('「'+t+'」の記事 '+shown+'件を表示中'):'';
+  ['basic','campaign','howto'].forEach(function(id){
+    var sec=document.getElementById(id);
+    if(sec)sec.style.display=t?'none':'';
   });
 });
 try{navigator.sendBeacon("https://ec-price-search.blacksugar0331.workers.dev/pv?path="+encodeURIComponent(location.pathname))}catch(e){}
