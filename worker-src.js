@@ -45,7 +45,7 @@ function matchHits(hits, q) {
   // ブランド名1語だけの検索では派生名を除外しない（Anker Pro等を落とさない）
   const excludedVariants = tokens.length >= 2 ? variants.filter(v => !tokens.includes(v)) : [];
   // 日本語の語もAND条件にする（例: 「WF-1000XM6 ブラック」は商品名にブラックを含むものだけ）
-  const jpWords = q.match(/[\u3040-\u30ff\u4e00-\u9fff]{2,}/g) || [];
+  const jpWords = q.match(/[ぁ-ヶ一-鿿]{2,}/g) || [];
   return hits.filter(h => {
     const raw = h.name || "";
     const name = raw.toLowerCase().replace(/[\s\-_]/g, "");
@@ -419,7 +419,178 @@ async function annotateFestItems(env, rows) {
     sourceUrl: "https://shopping.yahoo.co.jp/promotion/sale/ppf/" };
 }
 
-async function handleRequest(request, env) {
+// ---- 価格履歴 (2026-12-23 本人承認で実装) ----
+// 検索された商品をJANコードで同定し、1商品・1日1行の集計値だけをD1へ記録する。
+// 全店舗は保存しない。色・容量違いは別JANとして分ける。
+// JANが確定しない検索（商品名だけ、一致なしのフォールバック等）は記録しない。
+// 本体価格と実質価格（決済分・ボーナス込み、表示側と同じ計算条件）を分けて持つ。
+const BONUS_EXTRA_DAYS = ["2026-12-16", "2026-12-23", "2026-12-29"];
+function validJan(jan) {
+  if (!/^\d{13}$/.test(String(jan || ""))) return false;
+  const d = String(jan).split("").map(Number);
+  const sum = d.slice(0, 12).reduce((a, n, i) => a + n * (i % 2 === 0 ? 1 : 3), 0);
+  return (10 - (sum % 10)) % 10 === d[12];
+}
+function paySavingServer(r) {
+  if (r.payPoint != null) return r.payPoint;
+  return Math.floor(r.price * 0.005) + Math.floor(Math.floor(r.price / 1.1) * 0.025);
+}
+function effectiveTodayServer(r, dateKey) {
+  const taxEx = Math.floor(r.price / 1.1);
+  const bonus = r.bonusPoint != null ? r.bonusPoint
+    : (r.bonusRate ? Math.min(Math.floor(taxEx * r.bonusRate / 100), r.bonusRate === 9 ? 10000 : 5000) : 0);
+  const extra = (r.bonusRate && BONUS_EXTRA_DAYS.includes(dateKey) && r.price >= 3000)
+    ? Math.min(Math.floor(taxEx * 2 / 100), 5000) : 0;
+  return r.price - r.point - bonus - extra - paySavingServer(r);
+}
+function aggregateJanGroup(jan, groupRows, dateKey) {
+  const prices = groupRows.map(r => r.price).sort((a, b) => a - b);
+  const median = prices[Math.floor(prices.length / 2)];
+  const free = groupRows.filter(r => r.shippingFree);
+  const minBy = (list, fn) => list.length ? list.reduce((a, b) => (fn(b) < fn(a) ? b : a)) : null;
+  const minFree = minBy(free, r => r.price);
+  const minAll = minBy(groupRows, r => r.price);
+  const minEff = minBy(groupRows, r => effectiveTodayServer(r, dateKey));
+  const name = [...groupRows].sort((a, b) => a.name.length - b.name.length)[0].name.slice(0, 120);
+  return { jan, name, date: dateKey, storeCount: groupRows.length, medianPrice: median,
+    minPriceFree: minFree ? minFree.price : null, minPriceFreeSeller: minFree ? minFree.sellerId : null,
+    minPriceAll: minAll.price, minPriceAllSeller: minAll.sellerId,
+    minEffective: effectiveTodayServer(minEff, dateKey), minEffectiveSeller: minEff.sellerId,
+    bonusRate: minEff.bonusRate || null,
+    is5day: [5, 15, 25].includes(Number(dateKey.slice(8, 10))),
+    extraDay: BONUS_EXTRA_DAYS.includes(dateKey) };
+}
+// 記録対象のJANグループを選ぶ。戻り値は集計済み配列（店舗数の多い順、最大5件）。
+function identifyPriceGroups(q, rows, matched, dateKey) {
+  const isJan = /^\d{13}$/.test(q);
+  if (!isJan && !matched) return [];
+  const groups = new Map();
+  for (const r of rows) {
+    if (!validJan(r.janCode)) continue;
+    if (isJan && r.janCode !== q) continue;
+    if (!groups.has(r.janCode)) groups.set(r.janCode, []);
+    groups.get(r.janCode).push(r);
+  }
+  if (!groups.size) return [];
+  const hasModelToken = tokensOf(q).some(t => /\d/.test(t));
+  const sorted = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
+  if (!isJan && !hasModelToken) {
+    // 商品名だけの検索は、支配的なJAN（JAN付き行の半数以上）がある場合だけ記録する
+    const janRows = [...groups.values()].reduce((a, g) => a + g.length, 0);
+    if (sorted[0][1].length <= janRows / 2) return [];
+    return sorted[0][1].length >= 3 ? [aggregateJanGroup(sorted[0][0], sorted[0][1], dateKey)] : [];
+  }
+  return sorted.filter(([, g]) => g.length >= (isJan ? 1 : 3)).slice(0, 5)
+    .map(([jan, g]) => aggregateJanGroup(jan, g, dateKey));
+}
+let priceSchemaReady = false;
+async function ensurePriceSchema(env) {
+  if (!env.PRICE_DB || priceSchemaReady) return !!env.PRICE_DB;
+  await env.PRICE_DB.batch([
+    env.PRICE_DB.prepare(`CREATE TABLE IF NOT EXISTS products (
+      jan TEXT PRIMARY KEY, name TEXT, query TEXT,
+      first_seen TEXT, last_seen TEXT, last_searched_at TEXT)`),
+    env.PRICE_DB.prepare(`CREATE TABLE IF NOT EXISTS price_history (
+      jan TEXT NOT NULL, date TEXT NOT NULL,
+      min_price_free INTEGER, min_price_free_seller TEXT,
+      min_price_all INTEGER, min_price_all_seller TEXT,
+      min_effective INTEGER, min_effective_seller TEXT,
+      median_price INTEGER, store_count INTEGER,
+      is_5day INTEGER, bonus_rate INTEGER, extra_day INTEGER,
+      fetched_at TEXT, source TEXT, PRIMARY KEY (jan, date))`),
+  ]);
+  for (const col of ["last_price_at TEXT", "stopped_at TEXT"]) {
+    await env.PRICE_DB.prepare(`ALTER TABLE products ADD COLUMN ${col}`).run().catch(() => {});
+  }
+  priceSchemaReady = true;
+  return true;
+}
+async function recordPriceGroups(env, groups, q, searched) {
+  if (!groups.length || !(await ensurePriceSchema(env))) return;
+  const nowIso = new Date().toISOString();
+  const stmts = [];
+  for (const g of groups) {
+    stmts.push(env.PRICE_DB.prepare(
+      `INSERT INTO products (jan, name, query, first_seen, last_seen, last_searched_at, last_price_at)
+       VALUES (?1, ?2, ?3, ?4, ?4, ?5, ?4)
+       ON CONFLICT(jan) DO UPDATE SET name=?2, last_seen=?4, last_price_at=?4,
+         stopped_at=CASE WHEN ?5 IS NOT NULL THEN NULL ELSE stopped_at END,
+         last_searched_at=CASE WHEN ?5 IS NOT NULL THEN ?5 ELSE last_searched_at END,
+         query=CASE WHEN ?5 IS NOT NULL THEN ?3 ELSE query END`)
+      .bind(g.jan, g.name, q, nowIso, searched ? nowIso : null));
+    stmts.push(env.PRICE_DB.prepare(
+      `INSERT INTO price_history (jan, date, min_price_free, min_price_free_seller,
+         min_price_all, min_price_all_seller, min_effective, min_effective_seller,
+         median_price, store_count, is_5day, bonus_rate, extra_day, fetched_at, source)
+       VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,'yahoo')
+       ON CONFLICT(jan, date) DO UPDATE SET
+         min_price_free=?3, min_price_free_seller=?4, min_price_all=?5, min_price_all_seller=?6,
+         min_effective=?7, min_effective_seller=?8, median_price=?9, store_count=?10,
+         is_5day=?11, bonus_rate=?12, extra_day=?13, fetched_at=?14
+       WHERE price_history.fetched_at < datetime('now', '-1 hour')`)
+      .bind(g.jan, g.date, g.minPriceFree, g.minPriceFreeSeller, g.minPriceAll, g.minPriceAllSeller,
+        g.minEffective, g.minEffectiveSeller, g.medianPrice, g.storeCount,
+        g.is5day ? 1 : 0, g.bonusRate, g.extraDay ? 1 : 0, nowIso));
+  }
+  await env.PRICE_DB.batch(stmts);
+}
+async function priceHistorySummary(env, group) {
+  if (!group) return null;
+  const today = group.date;
+  let past = [];
+  if (await ensurePriceSchema(env).catch(() => false)) {
+    const res = await env.PRICE_DB.prepare(
+      `SELECT date, min_price_free, min_effective FROM price_history
+       WHERE jan=?1 AND date>=date(?2,'-90 days') ORDER BY date`)
+      .bind(group.jan, today).all().catch(() => null);
+    past = (res && res.results) || [];
+  }
+  const byDate = new Map(past.map(r => [r.date, r]));
+  byDate.set(today, { date: today, min_price_free: group.minPriceFree, min_effective: group.minEffective });
+  const rows = [...byDate.values()].sort((a, b) => a.date < b.date ? -1 : 1);
+  const within = (days) => rows.filter(r => r.date >= new Date(Date.parse(today) - (days - 1) * 86400000).toISOString().slice(0, 10));
+  const minOf = (list, key) => list.filter(r => r[key] != null)
+    .reduce((a, r) => (!a || r[key] < a.value ? { value: r[key], date: r.date } : a), null);
+  return { jan: group.jan, name: group.name, days: rows.length, since: rows[0].date,
+    today: { minPriceFree: group.minPriceFree, minEffective: group.minEffective, storeCount: group.storeCount },
+    minPriceFree30: minOf(within(30), "min_price_free"),
+    minEffective30: minOf(within(30), "min_effective"),
+    minPriceFree90: minOf(rows, "min_price_free"),
+    minEffective90: minOf(rows, "min_effective") };
+}
+// 一度検索された商品は基本的にずっと記録し続ける（2026-12-23 本人指定）。
+// 価格データが30日以上取れなくなった商品だけ停止する。再検索されれば再開する。
+// 1回の定期実行では古い順に最大200商品まで（商品数が増えたら回転になる）。
+async function refreshPriceHistory(env) {
+  if (!(await ensurePriceSchema(env).catch(() => false))) return;
+  const res = await env.PRICE_DB.prepare(
+    `SELECT jan, last_price_at FROM products WHERE stopped_at IS NULL
+     ORDER BY last_seen ASC LIMIT 200`).all().catch(() => null);
+  const products = (res && res.results) || [];
+  if (!products.length) return;
+  const bonusData = await loadBonusStores(env).catch(() => null);
+  const dateKey = jstDateKey();
+  const stopBefore = Date.now() - 30 * 86400000;
+  for (const prod of products) {
+    let gotPrice = false;
+    try {
+      const data = await yahooSearch(env, { jan_code: prod.jan, results: "50", condition: "new", sort: "+price" });
+      const rows = (data.hits || []).filter(h => h.janCode === prod.jan && !EXCLUDE.some(x => (h.name || "").includes(x)))
+        .map(h => ({ sellerId: (h.seller?.sellerId || "").toLowerCase() || null, price: h.price || 0,
+          point: h.point?.lyLimitedBonusAmount || 0, name: h.name || "", janCode: h.janCode,
+          shippingFree: h.shipping?.code === 2, url: h.url })).filter(r => r.price > 0);
+      annotateBonus(rows, bonusData);
+      const groups = identifyPriceGroups(prod.jan, rows, true, dateKey);
+      if (groups.length) { await recordPriceGroups(env, groups, prod.jan, false); gotPrice = true; }
+    } catch (e) { /* 取得失敗は価格データなしとして扱い、下の30日判定に任せる */ }
+    if (!gotPrice && prod.last_price_at && Date.parse(prod.last_price_at) < stopBefore) {
+      await env.PRICE_DB.prepare(`UPDATE products SET stopped_at=?2 WHERE jan=?1`)
+        .bind(prod.jan, new Date().toISOString()).run().catch(() => {});
+    }
+  }
+}
+
+async function handleRequest(request, env, ctx) {
     const url = new URL(request.url);
     const reqOrigin = request.headers.get("origin") || "";
     const allowOrigin = ["https://kaidoki-lab.pages.dev", "https://kuro921617.github.io"].includes(reqOrigin) ? reqOrigin : "https://kaidoki-lab.pages.dev";
@@ -484,6 +655,16 @@ async function handleRequest(request, env) {
       } catch (e) {}
       return new Response(null, { status: 204, headers });
     }
+    if (url.pathname === "/history") {
+      const jan = url.searchParams.get("jan") || "";
+      if (!validJan(jan)) return new Response(JSON.stringify({ error: "bad jan" }), { status: 400, headers });
+      if (!(await ensurePriceSchema(env).catch(() => false)))
+        return new Response(JSON.stringify({ jan, rows: [] }), { headers });
+      const res = await env.PRICE_DB.prepare(
+        `SELECT date, min_price_free, min_price_all, min_effective, median_price, store_count, is_5day, bonus_rate
+         FROM price_history WHERE jan=?1 ORDER BY date DESC LIMIT 365`).bind(jan).all().catch(() => null);
+      return new Response(JSON.stringify({ jan, rows: ((res && res.results) || []).reverse() }), { headers });
+    }
     if (url.pathname === "/health") return new Response(JSON.stringify({ ok: true }), { headers });
     if (url.pathname !== "/search") return new Response("not found", { status: 404 });
     const q = normalizeQuery(url.searchParams.get("q") || "");
@@ -492,6 +673,7 @@ async function handleRequest(request, env) {
     const isJan = /^\d{13}$/.test(q);
     let hits;
     let relatedHits = [];
+    let matchedSearch = false;
     if (isJan) {
       const data = await yahooSearch(env, { jan_code: q, results: "50", condition: "new", sort: "+price" });
       hits = (data.hits || []).filter(h => h.janCode === q);
@@ -518,6 +700,7 @@ async function handleRequest(request, env) {
         for (const h of (dataHigh.hits || [])) if (!seenUrls.has(h.url)) { seenUrls.add(h.url); allHits.push(h); }
       } catch (e) { /* 高価格側が取れなくても検索本体は返す */ }
       const matched = matchHits(allHits, q);
+      matchedSearch = matched.length > 0;
       // 関連商品（広告枠）: 一致しなかった同系統商品から、JAN重複を除いて最大8件
       const matchedUrls = new Set(matched.map(h => h.url));
       const seenJan = new Set();
@@ -573,7 +756,7 @@ async function handleRequest(request, env) {
           premiumPoint: h.point?.lyLimitedPremiumBonusAmount || 0,
           premiumPrice: h.premiumPriceStatus ? h.premiumPrice : null,
           discountedPrice: h.priceLabel?.discountedPrice || null,
-          effective: price - point, shippingFree: ship === 2, url: h.url, image: h.image?.medium || h.image?.small || null };
+          effective: price - point, shippingFree: ship === 2, url: h.url, janCode: h.janCode || null, image: h.image?.medium || h.image?.small || null };
       })
       .filter(r => r.price > 0);
     rows = [...new Map(rows.map(r => [r.url, r])).values()];
@@ -606,14 +789,24 @@ async function handleRequest(request, env) {
     const related = relatedHits.map(h => { const price = h.price || 0; const point = h.point?.lyLimitedBonusAmount || 0;
       return { name: h.name || "", seller: h.seller?.name || "-", price, point, effective: price - point,
         shippingFree: h.shipping?.code === 2, url: h.url, image: h.image?.medium || h.image?.small || null }; });
-    return new Response(JSON.stringify({ rows, patterns, amazonUrl, related, fetchedAt: new Date().toISOString(), campaign: campaignAdvice(rows),
+    // 価格履歴: JANで同定できた商品だけ記録する。記録失敗で検索を落とさない。
+    let priceHistory = null;
+    try {
+      const groups = identifyPriceGroups(q, rows, matchedSearch, jstDateKey());
+      if (groups.length) {
+        priceHistory = await priceHistorySummary(env, groups[0]).catch(() => null);
+        const recording = recordPriceGroups(env, groups, q, true).catch(() => {});
+        if (ctx && ctx.waitUntil) ctx.waitUntil(recording); else await recording;
+      }
+    } catch (e) { /* 履歴なしで検索結果は返す */ }
+    return new Response(JSON.stringify({ rows, patterns, amazonUrl, related, priceHistory, fetchedAt: new Date().toISOString(), campaign: campaignAdvice(rows),
       bonusStore: bonusData ? { date: bonusData.date, fetchedAt: bonusData.fetchedAt, counts: bonusData.counts, sourceUrl: bonusData.sourceUrl } : null,
       festCheck }), { headers });
 }
 
 export default {
-  async fetch(request, env) {
-    try { return await handleRequest(request, env); }
+  async fetch(request, env, ctx) {
+    try { return await handleRequest(request, env, ctx); }
     catch (e) {
       // 例外時もCORS付きJSONで返し、フロントが理由を表示できるようにする
       return new Response(JSON.stringify({ error: "server error", detail: String(e && e.message || e).slice(0, 200) }),
@@ -625,6 +818,6 @@ export default {
     // "0 15 * * *" = 日本時間0時: キャンペーン詳細・対象店舗確認のみ（見守り通知は送らない）
     // "0 0 * * *" = 日本時間9時: 見守り通知＋キャンペーン確認
     if (event.cron === "0 15 * * *") { ctx.waitUntil(Promise.allSettled([refreshBonusStores(env), loadFestStores(env)])); }
-    else { ctx.waitUntil(Promise.allSettled([checkWatches(env), refreshBonusStores(env), loadFestStores(env)])); }
+    else { ctx.waitUntil(Promise.allSettled([checkWatches(env), refreshBonusStores(env), loadFestStores(env), refreshPriceHistory(env)])); }
   }
 };

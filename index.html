@@ -226,6 +226,27 @@ function bestEffOf(r) {
   if (plan.fest && r.festTarget === true && plan.fest.saving) savings.push(festSavingOf(r, plan) + card);
   return r.effective - Math.max(...savings);
 }
+
+function priceHistoryHtml(data) {
+  const h = data.priceHistory;
+  if (!h) return "";
+  const fmtDate = d => d ? `${Number(d.slice(5,7))}/${Number(d.slice(8,10))}` : "";
+  const yen = v => v == null ? "—" : v.toLocaleString() + "円";
+  if (h.days <= 1) {
+    return `<div class="card" style="margin:12px 0"><strong>価格履歴</strong> <span class="note">本日から記録を開始しました（JAN ${esc(h.jan)}）。検索された商品は毎日記録し、過去最安との比較ができるようになります。</span></div>`;
+  }
+  const diffFree = (h.today.minPriceFree != null && h.minPriceFree30) ? h.today.minPriceFree - h.minPriceFree30.value : null;
+  const diffEff = h.minEffective30 ? h.today.minEffective - h.minEffective30.value : null;
+  const diffText = (diff, label) => diff == null ? "" : diff <= 0
+    ? `${label}は過去30日で最安水準です`
+    : `${label}は過去30日最安より +${diff.toLocaleString()}円`;
+  return `<div class="card" style="margin:12px 0"><strong>価格履歴</strong> <span class="note">${fmtDate(h.since)}から${h.days}日分を記録（JAN ${esc(h.jan)}、送料無料店舗の本体最安と決済分込み実質最安）</span>
+  <ul style="margin:6px 0">
+  <li>過去30日の本体最安（送料無料）: <strong>${yen(h.minPriceFree30 && h.minPriceFree30.value)}</strong>${h.minPriceFree30 ? `（${fmtDate(h.minPriceFree30.date)}）` : ""}／今日 ${yen(h.today.minPriceFree)}${diffFree != null ? `（${diffText(diffFree, "本体価格")}）` : ""}</li>
+  <li>過去30日の実質最安（決済分込み）: <strong>${yen(h.minEffective30 && h.minEffective30.value)}</strong>${h.minEffective30 ? `（${fmtDate(h.minEffective30.date)}）` : ""}／今日 ${yen(h.today.minEffective)}${diffEff != null ? `（${diffText(diffEff, "実質価格")}）` : ""}</li>
+  </ul><p class="note">記録は検索された日と毎朝の再取得分です。キャンペーン日は実質価格が下がるため、本体価格と分けて表示しています。</p></div>`;
+}
+
 function renderResult() {
   const data = window._data;
   const box = document.getElementById("result");
@@ -304,7 +325,7 @@ function renderResult() {
     const related = (data.related && data.related.length) ? `<div style="margin-top:20px"><p><strong>関連商品</strong> <span class="tag">PR</span></p><div class="room-grid">` +
       data.related.map(r => `<div class="room-item"><a href="${r.url}" rel="nofollow sponsored" target="_blank">${r.image ? `<img src="${r.image}" alt="${esc(r.name)}" loading="lazy" decoding="async">` : ""}<div class="rname">${esc(r.name)}</div><div class="rprice">実質 約${(r.effective - paySavingOf(r)).toLocaleString()}円（決済分込み）</div><div class="rnote">${esc(r.seller)}／本体 ${r.price.toLocaleString()}円${r.shippingFree ? "・送料無料" : "・送料別"}</div></a></div>`).join("") +
       `</div><p class="note">関連商品は検索語に近い商品の広告表示です。価格・ポイント還元は表示時点の見込みです。</p></div>` : "";
-    box.innerHTML = (display.length ? amazon + table + campaign + related : amazon + "<p>商品がヒットしませんでした。型番・JANコード・商品名をご確認ください。</p><div id=\"suggestBox\"></div>");
+    box.innerHTML = (display.length ? amazon + priceHistoryHtml(data) + table + campaign + related : amazon + "<p>商品がヒットしませんでした。型番・JANコード・商品名をご確認ください。</p><div id=\"suggestBox\"></div>");
 }
 document.getElementById("cheapestOnly").addEventListener("change", renderResult);
 document.getElementById("freeOnly").addEventListener("change", renderResult);
