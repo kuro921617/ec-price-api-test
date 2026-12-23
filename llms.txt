@@ -22,9 +22,6 @@
 
 - [トップ（検索）](https://kaidoki-lab.pages.dev/)
 - [検索ページ](https://kaidoki-lab.pages.dev/search.html)
-- [5のつく日特集](https://kaidoki-lab.pages.dev/campaign/5day.html)
-- [超PayPay祭特集](https://kaidoki-lab.pages.dev/campaign/paypay-fes.html)
-- [ボーナスストアPlus特集](https://kaidoki-lab.pages.dev/campaign/bonus-store-plus.html)
 
 ## 商品別ページ
 

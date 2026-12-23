@@ -32,13 +32,14 @@ export async function onRequestGet({ params }) {
   const slug = String(params.slug || "").replace(/\.html$/, "");
   const name = ITEMS[slug];
   if (!name) return new Response("not found", { status: 404 });
-  let rows = [];
+  let rows = []; let priceHistory = null;
   try {
     const r = await fetch("https://ec-price-search.blacksugar0331.workers.dev/search?q=" + encodeURIComponent(name));
     const data = await r.json();
     const all = (data.rows || []).filter((x) => x.price > 0).sort((a, b) => a.price - b.price);
     const maxPrice = all.length ? all[all.length - 1].price : 0;
     rows = all.filter((x) => x.price >= maxPrice * 0.35).sort((a, b) => todayEff(a) - todayEff(b)).slice(0, 15);
+    priceHistory = data.priceHistory || null;
   } catch (e) {}
   const best = rows[0];
   const updated = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 16).replace("T", " ");
@@ -50,6 +51,16 @@ export async function onRequestGet({ params }) {
       rows.map((x) => `<tr><td><a href="${esc(x.url)}" rel="nofollow sponsored" target="_blank">${esc(x.seller)}</a></td><td class="num">${yen(x.price)}</td><td class="num">${Number(x.point || 0).toLocaleString("ja-JP")}pt</td><td class="num"><strong>約${yen(todayEff(x))}</strong></td><td>${x.shippingFree ? "無料" : "送料別"}</td></tr>`).join("") +
       `</table>`
     : `<p>現在、価格情報を取得できませんでした。検索ページでご確認ください。</p>`;
+  const slugs = Object.keys(ITEMS);
+  const rel = slugs.filter((x) => x !== slug).slice(slugs.indexOf(slug) % 10, (slugs.indexOf(slug) % 10) + 6);
+  const relatedHtml = `<h2>他の人気商品の実質価格</h2><p>` +
+    rel.map((x) => `<a href="/p/${x}">${esc(ITEMS[x])}</a>`).join("／") + `</p>` +
+    `<p><a href="/guide/purchase-timing.html">購入タイミングの考え方</a>／<a href="/guide/replacement-timing.html">買い替え時期とセール待ちの判断</a>／<a href="/guide/">解説記事一覧</a></p>`;
+  const historyHtml = priceHistory
+    ? (priceHistory.days > 1
+      ? `<p class="note">価格履歴: ${priceHistory.since}から${priceHistory.days}日分を記録。過去30日の本体最安（送料無料）は${priceHistory.minPriceFree30 ? yen(priceHistory.minPriceFree30.value) : "—"}、実質最安（決済分込み）は${priceHistory.minEffective30 ? yen(priceHistory.minEffective30.value) : "—"}です。</p>`
+      : `<p class="note">価格履歴は本日から記録を開始しました。毎日記録し、過去最安との比較ができるようになります。</p>`)
+    : "";
   const html = `<!DOCTYPE html>
 <html lang="ja">
 <head><meta charset="utf-8">
@@ -63,16 +74,18 @@ export async function onRequestGet({ params }) {
 <meta property="og:url" content="https://kaidoki-lab.pages.dev/p/${esc(slug)}">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-KTZQJ9HK23"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-KTZQJ9HK23');</script>
-<style>body{font-family:"BIZ UDGothic","Hiragino Sans",sans-serif;max-width:860px;margin:0 auto;padding:16px;line-height:1.7;color:#222}h1{font-size:1.4rem}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{border:1px solid #ccc;padding:8px}th{background:#f2f2f2}.num{text-align:right;white-space:nowrap}.note{color:#555;font-size:.9rem}.cta{display:inline-block;background:#f60;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold}a{color:#06c}</style>
+<style>body{font-family:"BIZ UDGothic","Hiragino Sans",sans-serif;max-width:860px;margin:0 auto;padding:16px;line-height:1.7;color:#222}h1{font-size:1.4rem}table{border-collapse:collapse;width:100%;font-size:.95rem}th,td{border:1px solid #ccc;padding:8px}th{background:#f2f2f2}.num{text-align:right;white-space:nowrap}.note{color:#555;font-size:.9rem}.cta{display:inline-block;background:#f60;color:#fff;padding:10px 20px;border-radius:8px;text-decoration:none;font-weight:bold}a{color:#06c}.gnav{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;padding:8px 0;margin:0 0 12px;border-bottom:2px solid #f60}.gnav a{color:#06c;text-decoration:none;padding:4px 10px;border-radius:999px}.gnav a.brand{color:#222;font-weight:bold;padding-left:0}.gnav a.on{background:#fff3e6;color:#c50;font-weight:bold}</style>
 </head>
 <body>
-<p><a href="/">ポイ活買い時ラボ トップへ戻る</a></p>
+<nav class="gnav" aria-label="サイト内ナビゲーション"><a class="brand" href="/">ポイ活買い時ラボ</a><a href="/search.html">実質価格を検索</a><a href="/guide/">解説記事</a><a href="/guide/#campaign">キャンペーン</a><a class="on" href="/#popular">人気商品</a></nav>
 <h1>${esc(name)} の実質価格と買い時</h1>
 <p>${esc(desc)}</p>
 <p class="note">価格・ポイント還元は${updated}時点の取得値です。実質価格＝本体価格−店舗ポイント−決済分（PayPay残高・LINE連携、1pt=1円）。全店舗で同じ条件で計算しています。送料別の店舗は送料を含みません。キャンペーン上乗せ込みのおすすめ購入日は検索ページで確認できます。</p>
 ${table}
+${historyHtml}
 <p><a class="cta" href="/search.html?q=${encodeURIComponent(name)}">キャンペーン込みの買い時を見る</a></p>
 <p><strong>価格・ポイント還元・キャンペーン条件等の情報が正しいかどうかは、必ずリンク先の販売ページで確認してから購入してください。</strong></p>
+${relatedHtml}
 <p class="note"><a href="/privacy.html">プライバシーポリシー・運営者情報</a></p>
 </body>
 </html>`;

@@ -111,7 +111,18 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-KTZQJ9HK23"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-KTZQJ9HK23');</script>
-</head><body>
+<style id="gnav-css">
+.gnav{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;padding:8px 0;margin:0 0 12px;border-bottom:2px solid #f60;font-size:.95rem}
+.gnav a{color:#06c;text-decoration:none;padding:4px 10px;border-radius:999px}
+.gnav a.brand{color:#222;font-weight:bold;padding-left:0}
+.gnav a.on{background:#fff3e6;color:#c50;font-weight:bold}
+.guideCards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:10px 0}
+.guideCard{border:1px solid #ddd;border-radius:10px;padding:12px;background:#fff}
+.guideCard a{color:#06c;font-weight:bold;text-decoration:none}
+.guideCard p{margin:6px 0 0;color:#555;font-size:.9rem}
+.campaignBand{background:#fff7e6;border:1px solid #d97706;border-radius:10px;padding:10px 14px;margin:12px 0}
+.campaignBand ul{margin:4px 0;padding-left:1.2em}
+</style></head><body><nav class="gnav" aria-label="サイト内ナビゲーション"><a class="brand" href="./">ポイ活買い時ラボ</a><a href="search.html" class="on">実質価格を検索</a><a href="guide/">解説記事</a><a href="guide/#campaign">キャンペーン</a><a href="#popular">人気商品</a></nav>
 <h1>ポイ活買い時ラボ</h1>
 <p class="note">実質価格で一番お得なタイミング</p>
 <form id="f"><input id="q" placeholder="型番・JANコード・商品名" aria-label="検索語"><button type="submit">検索</button></form>
@@ -238,7 +249,7 @@ function priceHistoryHtml(data) {
   <ul style="margin:6px 0">
   <li>過去30日の本体最安（送料無料）: <strong>${yen(h.minPriceFree30 && h.minPriceFree30.value)}</strong>${h.minPriceFree30 ? `（${fmtDate(h.minPriceFree30.date)}）` : ""}／今日 ${yen(h.today.minPriceFree)}${diffFree != null ? `（${diffText(diffFree, "本体価格")}）` : ""}</li>
   <li>過去30日の実質最安（決済分込み）: <strong>${yen(h.minEffective30 && h.minEffective30.value)}</strong>${h.minEffective30 ? `（${fmtDate(h.minEffective30.date)}）` : ""}／今日 ${yen(h.today.minEffective)}${diffEff != null ? `（${diffText(diffEff, "実質価格")}）` : ""}</li>
-  </ul><p class="note">記録は検索された日と毎朝の再取得分です。キャンペーン日は実質価格が下がるため、本体価格と分けて表示しています。</p></div>`;
+  </ul><p class="note">記録は検索された日と毎朝の再取得分です。キャンペーン日は実質価格が下がるため、本体価格と分けて表示しています。<a href="guide/replacement-timing.html">買い替え時期・セール待ちの判断</a>も合わせてご覧ください。</p></div>`;
 }
 
 function renderResult() {
@@ -306,13 +317,13 @@ function renderResult() {
       }).join("") + "</table></div>";
     const plan = campaignBase ? campaignPlan(campaignBase.price) : null;
     const bsLine = plan ? (data.bonusStore
-      ? `<li><strong>ボーナスストアPlus（毎日）</strong>: 本日分の対象ストアを公式ページで確認済みです（+9%対象${data.bonusStore.counts.plus9}ストア／+4%対象${data.bonusStore.counts.plus4}ストア、家電・スマホ/パソコン・テレビ/オーディオ・ゲーム分）。タグの付いた店舗が対象で、今日買う場合の実質価格を表に表示しています${plan.bs.isExtra ? `。今日はさらに+2%（最大${plan.bs.extra.toLocaleString()}pt）、優良ストアならさらに+3%（最大${plan.bs.excellent.toLocaleString()}pt、各1注文3,000円以上）` : ""}。一部対象外商品があるため、最終確認は商品ページのBONUS表示でお願いします。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/bsplus/">公式ページ</a></li>`
-      : `<li><strong>ボーナスストアPlus（毎日）</strong>: 対象ストアなら+4%（上限5,000pt/日）または+9%（上限10,000pt/日）で、この商品では<strong>${plan.bs.low.toLocaleString()}〜${plan.bs.high.toLocaleString()}pt</strong>${plan.bs.isExtra ? `。今日はさらに+2%（最大${plan.bs.extra.toLocaleString()}pt）、優良ストアならさらに+3%（最大${plan.bs.excellent.toLocaleString()}pt、各1注文3,000円以上）` : ""}。本日分の対象ストア判定が取得できていないため、リンク先の商品ページでBONUS表示をご確認ください。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/bsplus/">公式ページ</a></li>`) : "";
+      ? `<li><strong><a href="guide/bonus-store-plus.html">ボーナスストアPlus（毎日）</a></strong>: 本日分の対象ストアを公式ページで確認済みです（+9%対象${data.bonusStore.counts.plus9}ストア／+4%対象${data.bonusStore.counts.plus4}ストア、家電・スマホ/パソコン・テレビ/オーディオ・ゲーム分）。タグの付いた店舗が対象で、今日買う場合の実質価格を表に表示しています${plan.bs.isExtra ? `。今日はさらに+2%（最大${plan.bs.extra.toLocaleString()}pt）、優良ストアならさらに+3%（最大${plan.bs.excellent.toLocaleString()}pt、各1注文3,000円以上）` : ""}。一部対象外商品があるため、最終確認は商品ページのBONUS表示でお願いします。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/bsplus/">公式ページ</a></li>`
+      : `<li><strong><a href="guide/bonus-store-plus.html">ボーナスストアPlus（毎日）</a></strong>: 対象ストアなら+4%（上限5,000pt/日）または+9%（上限10,000pt/日）で、この商品では<strong>${plan.bs.low.toLocaleString()}〜${plan.bs.high.toLocaleString()}pt</strong>${plan.bs.isExtra ? `。今日はさらに+2%（最大${plan.bs.extra.toLocaleString()}pt）、優良ストアならさらに+3%（最大${plan.bs.excellent.toLocaleString()}pt、各1注文3,000円以上）` : ""}。本日分の対象ストア判定が取得できていないため、リンク先の商品ページでBONUS表示をご確認ください。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/bsplus/">公式ページ</a></li>`) : "";
     const cardMaxBase = campaignBase ? paySavingOf(campaignBase) : 0;
     const campaign = plan ? `<div><p><strong>購入タイミング</strong>（最安行 ${campaignBase.price.toLocaleString()}円で試算。対象金額は税抜概算、要エントリー。実質額はPayPay残高・LINE連携分込み）</p><ul>` +
-      (plan.fest ? `<li><strong>超PayPay祭 ${plan.fest.label}</strong>: BONUSアイコン付き商品が対象で、期間中合計5,000円以上+4%・20,000円以上+7%（上限7,000pt、要エントリー）。${campaignBase.festTarget === true ? `最安行は商品ページで<strong>BONUS対象を確認済み</strong>です。最大<strong>${plan.fest.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.fest.saving - cardMaxBase).toLocaleString()}円です。` : campaignBase.festTarget === false ? `最安行は商品ページで確認したところ<strong>対象外</strong>でした。表の「BONUS対象」表示のある店舗が対象です。` : `最安行は対象か未確認です。対象だった場合は最大<strong>${plan.fest.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.fest.saving - cardMaxBase).toLocaleString()}円です。`} <a href="https://shopping.yahoo.co.jp/promotion/sale/ppf/">公式ページ</a></li>` : "") +
+      (plan.fest ? `<li><strong><a href="guide/paypay-fes.html">超PayPay祭 ${plan.fest.label}</a></strong>: BONUSアイコン付き商品が対象で、期間中合計5,000円以上+4%・20,000円以上+7%（上限7,000pt、要エントリー）。${campaignBase.festTarget === true ? `最安行は商品ページで<strong>BONUS対象を確認済み</strong>です。最大<strong>${plan.fest.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.fest.saving - cardMaxBase).toLocaleString()}円です。` : campaignBase.festTarget === false ? `最安行は商品ページで確認したところ<strong>対象外</strong>でした。表の「BONUS対象」表示のある店舗が対象です。` : `最安行は対象か未確認です。対象だった場合は最大<strong>${plan.fest.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.fest.saving - cardMaxBase).toLocaleString()}円です。`} <a href="https://shopping.yahoo.co.jp/promotion/sale/ppf/">公式ページ</a></li>` : "") +
       bsLine +
-      (plan.five ? `<li><strong>5のつく日 ${plan.fmt(plan.five.date)}${plan.five.wait === 0 ? "（今日）" : `（あと${plan.five.wait}日）`}</strong>: +4%（上限2,000pt、PayPay系決済）で最大<strong>${plan.five.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.five.saving - cardMaxBase).toLocaleString()}円。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/5day/">公式ページ</a></li>` : "") +
+      (plan.five ? `<li><strong><a href="guide/yahoo-5day.html">5のつく日 ${plan.fmt(plan.five.date)}</a>${plan.five.wait === 0 ? "（今日）" : `（あと${plan.five.wait}日）`}</strong>: +4%（上限2,000pt、PayPay系決済）で最大<strong>${plan.five.saving.toLocaleString()}pt</strong>、実質約${(campaignBase.effective - plan.five.saving - cardMaxBase).toLocaleString()}円。 <a href="https://shopping.yahoo.co.jp/promotion/campaign/5day/">公式ページ</a></li>` : "") +
       `</ul><p class="note">キャンペーンは併用できる場合がありますが、対象ストア・エントリー・支払い方法・上限の条件で変わります。価格変動・在庫切れのリスクと比べてご判断ください。</p></div>` : "";
     const amazon = data.amazonUrl ? `<p style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start"><span style="display:inline-block;vertical-align:top"><a href="${data.amazonUrl}" rel="nofollow sponsored noopener" target="_blank" style="display:inline-block;padding:10px 16px;border:1px solid #d97706;border-radius:8px;background:#fff7e6;color:#7c4a03;font-weight:bold;text-decoration:none">Amazonで価格を確認する</a> <span class="sub">Amazonは価格データ未取得のため、検索リンクのみ表示しています</span></span> <a href="https://jp.mercari.com/search?afid=7377776982&keyword=${encodeURIComponent(document.getElementById('q').value.trim())}&item_condition_id=1&status=on_sale" rel="nofollow sponsored noopener" target="_blank" style="display:inline-block;padding:10px 16px;border:1px solid #4dc9ff;border-radius:8px;background:#eaf7ff;color:#00658f;font-weight:bold;text-decoration:none">メルカリで未使用品を検索</a></p>` : "";
     
@@ -516,7 +527,7 @@ renderHistory();
 const _q = new URLSearchParams(location.search).get('q');
 if (_q) { document.getElementById('q').value = _q; document.getElementById('f').requestSubmit(); }
 </script>
-<nav class="card"><h2>キャンペーン解説</h2><p><a href="campaign/5day.html">5のつく日</a>／<a href="campaign/paypay-fes.html">超PayPay祭</a>／<a href="campaign/bonus-store-plus.html">ボーナスストアPlus</a></p>
+<nav class="card"><h2>キャンペーン解説</h2><p><a href="guide/yahoo-5day.html">5のつく日</a>／<a href="guide/paypay-fes.html">超PayPay祭</a>／<a href="guide/bonus-store-plus.html">ボーナスストアPlus</a></p>
 <h2>人気商品の実質価格</h2><p><a href="p/dyson-v12">ダイソン V12</a>／<a href="p/wf-1000xm6">WF-1000XM6</a>／<a href="p/wh-1000xm5">WH-1000XM5</a>／<a href="p/airpods-pro-3">AirPods Pro 3</a>／<a href="p/iphone-16-pro-256gb">iPhone 16 Pro 256GB</a>／<a href="p/galaxy-z-fold7">Galaxy Z Fold7</a>／<a href="p/switch-oled">Switch 有機EL</a>／<a href="p/roomba-j7">ルンバ j7</a>／<a href="p/mx-master-3s">MX MASTER 3S</a>／<a href="p/kindle-paperwhite">Kindle Paperwhite</a></p></nav>
 <p class="note" style="font-weight:bold">価格・ポイント還元・キャンペーン条件等の情報が正しいかどうかは、必ずリンク先の販売ページで確認してから購入してください。</p>
 <script>
