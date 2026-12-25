@@ -20,6 +20,11 @@ export const ITEMS = {
   "echo-dot-5": "Echo Dot 第5世代",
   "ugreen-nexode-65w": "UGREEN Nexode 充電器 65W",
   "esr-magsafe-3in1": "ESR MagSafe対応 3in1 ワイヤレス充電スタンド",
+  "bose-qc-ultra-earbuds-2": "QuietComfort Ultra Earbuds 第2世代",
+  "anker-laptop-charger-pro": "Anker Laptop Charger Pro",
+  "switchbot-smart-daily-station": "SwitchBot スマートデイリーステーション",
+  "belkin-boostcharge-100w": "Belkin BoostCharge 100W",
+  "redmi-buds-8-lite": "REDMI Buds 8 Lite ブラック",
 };
 
 // 2商品比較ページの組み合わせ（slug同士）。ITEMSに無いslugを含む組は表示しない。
