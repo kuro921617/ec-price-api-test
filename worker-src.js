@@ -637,16 +637,35 @@ async function handleRequest(request, env, ctx) {
     if (url.pathname === "/suggest") {
       const sq = normalizeQuery(url.searchParams.get("q") || "").slice(0, 80);
       if (!sq) return new Response(JSON.stringify({ suggestions: [] }), { headers });
+      const suggestions = [];
+      // 文字入れ替え候補（例: mx6→xm6）: 隣り合う英字を入れ替えた形を実際に検索して、
+      // ヒットするものだけを候補として出す。自動では検索結果に置き換えない。
+      try {
+        const chars = sq.split("");
+        const cands = new Set();
+        for (let i = 0; i + 1 < chars.length && cands.size < 12; i++) {
+          if (/[a-zA-Z]/.test(chars[i]) && /[a-zA-Z]/.test(chars[i + 1]) && chars[i].toLowerCase() !== chars[i + 1].toLowerCase()) {
+            const c = chars.slice(); [c[i], c[i + 1]] = [c[i + 1], c[i]];
+            cands.add(c.join(""));
+          }
+        }
+        for (const cand of cands) {
+          if (suggestions.length >= 3) break;
+          try {
+            const dj = await yahooSearch(env, { query: cand, results: "20", condition: "new" });
+            if (matchHits(dj.hits || [], cand).length) suggestions.push(cand);
+          } catch (e) { /* 候補確認が失敗しても他の候補を続ける */ }
+        }
+      } catch (e) { /* 入れ替え候補が取れなくてもGoogle候補へ進む */ }
       try {
         const gr = await fetch("https://suggestqueries.google.com/complete/search?client=firefox&hl=ja&q=" + encodeURIComponent(sq),
           { signal: AbortSignal.timeout(5000) });
         const gj = await gr.json();
-        const suggestions = (Array.isArray(gj) && Array.isArray(gj[1]) ? gj[1] : [])
-          .filter(x => typeof x === "string" && x.toLowerCase() !== sq.toLowerCase()).slice(0, 6);
-        return new Response(JSON.stringify({ suggestions }), { headers });
-      } catch (e) {
-        return new Response(JSON.stringify({ suggestions: [] }), { headers });
-      }
+        for (const x of (Array.isArray(gj) && Array.isArray(gj[1]) ? gj[1] : [])) {
+          if (typeof x === "string" && x.toLowerCase() !== sq.toLowerCase() && !suggestions.includes(x)) suggestions.push(x);
+        }
+      } catch (e) { /* Google候補が取れなくても入れ替え候補は返す */ }
+      return new Response(JSON.stringify({ suggestions: suggestions.slice(0, 6) }), { headers });
     }
     if (url.pathname === "/pv") {
       // アクセス集計（個人情報なし、日単位カウントのみ）
@@ -687,14 +706,20 @@ async function handleRequest(request, env, ctx) {
       // AND検索対応: 「WF 1000 XM6」のような空白区切りはYahoo側で本体が埋もれるため、
       // 英数字トークンを結合した形（WF1000XM6）でも検索して統合する。一致判定は全トークン必須（AND）のまま。
       const toks = tokensOf(q);
-      if (toks.length >= 2 && toks.some(t => /\d/.test(t))) {
-        const joined = toks.join("");
-        if (joined !== q) {
+      if (toks.some(t => /\d/.test(t)) && (toks.length >= 2 || !matchHits(allHits, q).length)) {
+        // 結合形（WF1000XM6）と、型番のハイフン入り形（WF-1000XM6）でも検索して統合する。
+        // 検索語自体は書き換えず、一致判定は全トークン必須（AND）のまま。
+        const variants = new Set();
+        if (toks.length >= 2) variants.add(toks.join(""));
+        variants.add(toks.map(t => t.replace(/^([a-z]+)(\d)/i, "$1-$2")).join(" "));
+        variants.delete(q.toLowerCase());
+        for (const v of variants) {
+          if (matchHits(allHits, q).length) break; // 一致が取れたら追加検索しない（API混雑対策）
           try {
-            const dj = await yahooSearch(env, { query: joined, results: "100", condition: "new" });
+            const dj = await yahooSearch(env, { query: v, results: "100", condition: "new" });
             const seenJ = new Set(allHits.map(h => h.url));
             for (const h of (dj.hits || [])) if (!seenJ.has(h.url)) { seenJ.add(h.url); allHits.push(h); }
-          } catch (e) { /* 結合形が取れなくても通常検索は返す */ }
+          } catch (e) { /* 変形検索が取れなくても通常検索は返す */ }
         }
       }
       // 本体が高額な商品は関連度順100件にアクセサリばかり入るため、価格の高い順でも取得して混ぜる

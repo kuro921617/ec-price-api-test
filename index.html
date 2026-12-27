@@ -449,9 +449,16 @@ document.getElementById('f').addEventListener('submit', async (e) => {
     renderHistory();
   } catch (err) {}
   try {
-    const res = await fetch('https://ec-price-search.blacksugar0331.workers.dev/search?q=' + encodeURIComponent(q),
+    let res = await fetch('https://ec-price-search.blacksugar0331.workers.dev/search?q=' + encodeURIComponent(q),
       { signal: AbortSignal.timeout(35000) });
-    const data = await res.json();
+    let data = await res.json();
+    if (!res.ok && String(data.detail || '').includes('混雑')) {
+      // Yahoo! API混雑時は少し待って1回だけ自動で再検索する
+      await new Promise(r => setTimeout(r, 4000));
+      res = await fetch('https://ec-price-search.blacksugar0331.workers.dev/search?q=' + encodeURIComponent(q),
+        { signal: AbortSignal.timeout(35000) });
+      data = await res.json();
+    }
     if (!res.ok) throw new Error(data.detail || data.error || res.status);
     window._data = data;
     if (data.rows && data.rows.length) {
