@@ -11,33 +11,33 @@
    "schedule": "毎月5日・15日・25日",
    "source_url": "https://shopping.yahoo.co.jp/promotion/campaign/5day/",
    "type": "regular",
-   "verified_at": "2026-12-28"
+   "verified_at": "2026-12-29"
   },
   {
    "cap_points": 1000,
-   "conditions": "エントリー+楽天カードでの支払い。上限は要公式確認。",
+   "conditions": "開催日ごとにエントリー+楽天カードでの支払いで特典+1倍（通常1倍+SPU2倍+特典1倍で合計4倍）。特典上限は月間合計1,000ポイント。対象期間中にエントリーすればエントリー前の買い物も対象（公式確認）。",
    "entry_required": true,
    "id": "rakuten-5-0",
    "mall": "rakuten",
    "name": "楽天市場 5と0のつく日",
    "rate_percent": 1,
    "schedule": "毎月5日・10日・15日・20日・25日・30日",
-   "source_url": null,
+   "source_url": "https://event.rakuten.co.jp/card/pointday/",
    "type": "regular",
-   "verified_at": null
+   "verified_at": "2026-12-29"
   },
   {
    "cap_points": 1000,
-   "conditions": "会員ランク別倍率 (ダイヤモンド4倍、プラチナ3倍、ゴールド2倍、通常1倍を含む)。上限は要公式確認。",
+   "conditions": "ダイヤモンド4倍（特典+3倍）、プラチナ3倍（特典+2倍）、ゴールド2倍（特典+1倍）。レギュラー・シルバーは対象外。エントリー必須でエントリー前の買い物は対象外。上限1,000ポイント、税抜・送料別・クーポン適用後（公式確認）。",
    "entry_required": true,
    "id": "rakuten-18",
    "mall": "rakuten",
    "name": "楽天市場 ご愛顧感謝デー (18日)",
    "rate_percent": null,
    "schedule": "毎月18日",
-   "source_url": null,
+   "source_url": "https://event.rakuten.co.jp/campaign/rank/point/",
    "type": "regular",
-   "verified_at": null
+   "verified_at": "2026-12-29"
   },
   {
    "cap_points": 1000,
@@ -50,7 +50,7 @@
    "schedule": "2026年12月をもって終了（直近は2026年12月20日）。2027年3月頃から新キャンペーン開始予定",
    "source_url": "https://event.rakuten.co.jp/campaign/sports/",
    "type": "event",
-   "verified_at": "2026-12-28"
+   "verified_at": "2026-12-29"
   },
   {
    "cap_points": 7000,
@@ -76,11 +76,11 @@
    "schedule": "2026年12月19日20:00〜12月24日01:59",
    "source_url": "https://event.rakuten.co.jp/campaign/thanks/",
    "type": "period",
-   "verified_at": "2026-12-28"
+   "verified_at": "2026-12-29"
   },
   {
    "cap_points": 7000,
-   "conditions": "要エントリー、BONUSアイコン付き商品限定（一部対象外あり）。期間中合計5,000円以上で+4%、20,000円以上で+7%。上限7,000円相当/期間。対象金額は税抜・クーポン適用後。2026年12月21日01:59に終了し、次回は未定（公式ページで終了確認、2026-12-28）。",
+   "conditions": "要エントリー、BONUSアイコン付き商品限定（一部対象外あり）。期間中合計5,000円以上で+4%、20,000円以上で+7%。上限7,000円相当/期間。対象金額は税抜・クーポン適用後。2026年12月21日01:59に終了し、次回は未定（公式ページで終了確認、2026-12-29）。",
    "entry_required": true,
    "id": "yahoo-paypay-matsuri-202612",
    "mall": "yahoo",
@@ -89,11 +89,11 @@
    "schedule": "2026年12月18日0:00〜12月20日25:59",
    "source_url": "https://shopping.yahoo.co.jp/promotion/sale/ppf/",
    "type": "period",
-   "verified_at": "2026-12-28"
+   "verified_at": "2026-12-29"
   },
   {
    "cap_points": 10000,
-   "conditions": "要エントリー、対象ストア限定で+4%(上限5,000円相当)または+9%(上限10,000円相当)。2026年12月28日分は00:00〜23:59（公式確認）。さらに+2%・優良+3%は各上限5,000円相当、1注文3,000円以上。対象金額は税抜・クーポン適用後。対象ストアは公式一覧と照合して判定済み店舗にだけ表示。",
+   "conditions": "要エントリー、対象ストア限定で+4%(上限5,000円相当)または+9%(上限10,000円相当)。2026年12月29日分は00:00〜23:59で、さらに+2%・優良ストア+3%の追加日（各上限5,000円相当、1注文3,000円以上、公式確認）。対象金額は税抜・クーポン適用後。対象ストアは公式一覧と照合して判定済み店舗にだけ表示。2027年1月の追加日は公式未発表。",
    "entry_required": true,
    "id": "yahoo-bonus-store-plus",
    "mall": "yahoo",
@@ -102,9 +102,9 @@
    "schedule": "毎日（対象ストア日替わり）。さらに+2%・優良ストア+3%は2026年12月3・8・10・16・23・29日",
    "source_url": "https://shopping.yahoo.co.jp/promotion/campaign/bsplus/",
    "type": "daily",
-   "verified_at": "2026-12-28"
+   "verified_at": "2026-12-29"
   }
  ],
  "note": "キャンペーンルール台帳。各ルールは公式キャンペーンページを参照し、確認日時と出典URLを持つ。期間型・イベント型は告知確認で更新する。",
- "updated_at": "2026-12-28"
+ "updated_at": "2026-12-29"
 }

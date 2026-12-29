@@ -253,7 +253,7 @@ async function refreshBonusStores(env) {
     await env.WATCH_KV.put("bonus:" + today, JSON.stringify(data), { expirationTtl: 86400 * 2 });
     return data;
   } catch (e) {
-    await env.WATCH_KV.put(failKey, String(e && e.message || e), { expirationTtl: 3600 });
+    await env.WATCH_KV.put(failKey, String(e && e.message || e), { expirationTtl: 600 }); // 失敗キャッシュは10分だけ。0時台の一時失敗を1時間引きずらない (2026-12-23・12-27に再発)
     return null;
   }
 }
@@ -304,7 +304,7 @@ async function loadFestStores(env) {
     await env.WATCH_KV.put("fest:" + today, JSON.stringify(data), { expirationTtl: data.count ? 86400 * 2 : 3600 }); // 空一覧は1時間だけ保持し、開始後に再取得する
     return data;
   } catch (e) {
-    await env.WATCH_KV.put("fest:fail:" + today, String(e && e.message || e), { expirationTtl: 3600 });
+    await env.WATCH_KV.put("fest:fail:" + today, String(e && e.message || e), { expirationTtl: 600 });
     return null;
   }
 }
