@@ -553,6 +553,7 @@ if (_q) { document.getElementById('q').value = _q; document.getElementById('f').
 <li id="fiveDayLine"><a href="guide/yahoo-5day.html">Yahoo! 5のつく日</a>：毎月5・15・25日に+4%・上限2,000pt（要エントリー、PayPay系決済）。</li>
 <li id="rakuten50Line"><a href="guide/rakuten-5-0.html">楽天 5と0のつく日</a>：毎月5・10・15・20・25・30日に楽天カード決済で+1倍（要エントリー）。</li>
 <li id="rakuten18Line"><a href="guide/rakuten-18.html">楽天 ご愛顧感謝デー</a>：毎月18日に会員ランク別倍率（要エントリー）。</li>
+<li><a href="guide/rakuten-marathon.html">楽天 新春ポイントアップ祭</a>：2027年1月1〜3日、期間中合計税込45,000円以上で最大7倍・上限5,000pt（要エントリー、エントリー前の買い物は対象外）。</li>
 <li id="rakutenThanksLine"><a href="guide/rakuten-marathon.html">楽天 大感謝祭</a>：買いまわり最大10倍・上限7,000pt。前回は2026年12月19〜24日、次回は未定です。</li>
 <li><a href="guide/rakuten-marathon.html">楽天 お買い物マラソン</a>：買いまわり最大10倍・上限7,000pt。月1回程度、次回は公式告知待ちです。</li>
 <li><a href="guide/paypay-fes.html">Yahoo! 超PayPay祭</a>：BONUS対象商品で最大+7%・上限7,000円相当。前回は2026年12月18〜21日、次回は未定です。</li>
@@ -574,7 +575,7 @@ r=nextDay([5,10,15,20,25,30]);
 if(r)document.getElementById("rakuten50Line").innerHTML='<a href="guide/rakuten-5-0.html">楽天 5と0のつく日</a>：次回は'+label(r)+'、楽天カード決済で+1倍（要エントリー）。毎月5・10・15・20・25・30日開催。';
 r=nextDay([18]);
 if(r)document.getElementById("rakuten18Line").innerHTML='<a href="guide/rakuten-18.html">楽天 ご愛顧感謝デー</a>：次回は'+label(r)+'、会員ランク別倍率（要エントリー）。毎月18日開催。';
-var extra=[new Date(2026,11,23),new Date(2026,11,29)];
+var extra=[]; // 2027年1月分は公式未発表（2026-12-31確認）
 for(var k=0;k<extra.length;k++){var e=extra[k];e.setHours(0,0,0,0);
   if(e>=t){var i=Math.round((e-t)/86400000);
     document.getElementById("bonusPlusExtra").textContent="さらに+2%の次回は"+(e.getMonth()+1)+"/"+e.getDate()+(i===0?"（今日）":"（あと"+i+"日）")+"です。";
