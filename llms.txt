@@ -97,3 +97,5 @@
 - [SwitchBot カーテン3 vs Echo Dot 第5世代 実質価格比較](https://kaidoki-lab.pages.dev/compare/switchbot-curtain-3-vs-echo-dot-5)
 - [Kindle Paperwhite vs Nintendo Switch 有機ELモデル 実質価格比較](https://kaidoki-lab.pages.dev/compare/kindle-paperwhite-vs-switch-oled)
 - [BenQ ScreenBar vs JBL FLIP 7 実質価格比較](https://kaidoki-lab.pages.dev/compare/benq-screenbar-vs-jbl-flip-7)
+- [楽天大感謝祭](https://kaidoki-lab.pages.dev/guide/rakuten-kanshasai.html)
+- [楽天新春ポイントアップ祭](https://kaidoki-lab.pages.dev/guide/rakuten-newyear.html)
