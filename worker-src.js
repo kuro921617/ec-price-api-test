@@ -426,7 +426,7 @@ async function annotateFestItems(env, rows) {
 // 全店舗は保存しない。色・容量違いは別JANとして分ける。
 // JANが確定しない検索（商品名だけ、一致なしのフォールバック等）は記録しない。
 // 本体価格と実質価格（決済分・ボーナス込み、表示側と同じ計算条件）を分けて持つ。
-const BONUS_EXTRA_DAYS = ["2026-12-16", "2026-12-23", "2026-12-29"];
+const BONUS_EXTRA_DAYS = ["2027-01-02", "2027-01-07", "2027-01-09", "2027-01-13", "2027-01-20", "2027-01-27"];
 function validJan(jan) {
   if (!/^\d{13}$/.test(String(jan || ""))) return false;
   const d = String(jan).split("").map(Number);

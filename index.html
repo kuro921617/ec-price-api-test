@@ -145,10 +145,10 @@ a:hover{text-decoration-thickness:2px}.popular a:hover{background:#eaf4ff}
 <p><label><input id="cheapestOnly" type="checkbox"> 最安だけ表示</label>　<label><input id="freeOnly" type="checkbox"> 送料無料のみ</label>　<label for="sortBy">並び順</label> <select id="sortBy"><option value="effective">実質価格の安い順</option><option value="price">本体価格の安い順</option><option value="point">ポイント還元の多い順</option></select></p>
 <div id="result" aria-live="polite"></div>
 <script>
-// キャンペーン計算（2026-12-16 公式ページ確認）
+// キャンペーン計算（2027-01-01 公式ページ確認）
 // 5のつく日: +4% 上限2,000pt / 超PayPay祭 2026-12-18〜20: 合計5,000円以上+4%・20,000円以上+7% 上限7,000pt BONUSアイコン付き商品限定（商品ページのポイント内訳でWorkerが対象判定）
 // ボーナスストアPlus: 毎日 対象ストアで+4%(上限5,000pt/日)または+9%(上限10,000pt/日)。対象ストアは日替わりでAPIでは判定できないため条件付き表示。
-// さらに+2%・優良ストア+3% は2026年12月は3・8・10・16・23・29日、各上限5,000pt、1注文3,000円以上。
+// さらに+2%・優良ストア+3% は2027年1月は2・7・9・13・20・27日、各上限5,000pt、1注文3,000円以上。
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function campaignPlan(price) {
   const taxex = Math.floor(price / 1.1);
@@ -169,7 +169,7 @@ function campaignPlan(price) {
     fest = { name: "超PayPay祭", date: d, wait: Math.round((d - today) / 86400000), saving: rate ? pct(rate, 7000) : 0, rate, label: `${fStart.getMonth()+1}/${fStart.getDate()}〜${fEnd.getDate()}` };
   }
   const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-  const isExtra = ["2026-12-16", "2026-12-23", "2026-12-29"].includes(key);
+  const isExtra = ["2027-01-02", "2027-01-07", "2027-01-09", "2027-01-13", "2027-01-20", "2027-01-27"].includes(key);
   const bs = { isExtra, low: pct(4, 5000), high: pct(9, 10000),
     extra: isExtra && price >= 3000 ? pct(2, 5000) : 0,
     excellent: isExtra && price >= 3000 ? pct(3, 5000) : 0 };
@@ -549,7 +549,7 @@ if (_q) { document.getElementById('q').value = _q; document.getElementById('f').
 <section class="campaignBand" id="campaignBand"><strong>直近のキャンペーン</strong>
 <p class="bandNote">開催中・次回予定の概要です。条件・上限の詳細は各解説記事と公式ページで確認してください。</p>
 <ul id="campaignBandList">
-<li><a href="guide/bonus-store-plus.html">Yahoo! ボーナスストアPlus</a>：対象ストア限定で毎日+4%・+9%（要エントリー、上限5,000〜10,000円相当）。<span id="bonusPlusExtra">さらに+2%の次回は未定です（2027年1月分は公式未発表）。</span></li>
+<li><a href="guide/bonus-store-plus.html">Yahoo! ボーナスストアPlus</a>：対象ストア限定で毎日+4%・+9%（要エントリー、上限5,000〜10,000円相当）。<span id="bonusPlusExtra">さらに+2%・優良ストア+3%は2027年1月2・7・9・13・20・27日です（各上限5,000pt、1注文3,000円以上）。</span></li>
 <li id="fiveDayLine"><a href="guide/yahoo-5day.html">Yahoo! 5のつく日</a>：毎月5・15・25日に+4%・上限2,000pt（要エントリー、PayPay系決済）。</li>
 <li id="rakuten50Line"><a href="guide/rakuten-5-0.html">楽天 5と0のつく日</a>：毎月5・10・15・20・25・30日に楽天カード決済で+1倍（要エントリー）。</li>
 <li id="rakuten18Line"><a href="guide/rakuten-18.html">楽天 ご愛顧感謝デー</a>：毎月18日に会員ランク別倍率（要エントリー）。</li>
@@ -575,7 +575,7 @@ r=nextDay([5,10,15,20,25,30]);
 if(r)document.getElementById("rakuten50Line").innerHTML='<a href="guide/rakuten-5-0.html">楽天 5と0のつく日</a>：次回は'+label(r)+'、楽天カード決済で+1倍（要エントリー）。毎月5・10・15・20・25・30日開催。';
 r=nextDay([18]);
 if(r)document.getElementById("rakuten18Line").innerHTML='<a href="guide/rakuten-18.html">楽天 ご愛顧感謝デー</a>：次回は'+label(r)+'、会員ランク別倍率（要エントリー）。毎月18日開催。';
-var extra=[]; // 2027年1月分は公式未発表（2026-12-31確認）
+var extra=[new Date(2027,0,2),new Date(2027,0,7),new Date(2027,0,9),new Date(2027,0,13),new Date(2027,0,20),new Date(2027,0,27)]; // 2027年1月分（2027-01-01公式確認）
 for(var k=0;k<extra.length;k++){var e=extra[k];e.setHours(0,0,0,0);
   if(e>=t){var i=Math.round((e-t)/86400000);
     document.getElementById("bonusPlusExtra").textContent="さらに+2%の次回は"+(e.getMonth()+1)+"/"+e.getDate()+(i===0?"（今日）":"（あと"+i+"日）")+"です。";

@@ -4,7 +4,7 @@ export const yen = (n) => Number(n).toLocaleString("ja-JP") + "円";
 export const jstNow = () => new Date(Date.now() + 9 * 3600 * 1000);
 export const jstDateKey = () => jstNow().toISOString().slice(0, 10);
 // ボーナスストアPlus「さらに+2%」の日（公式告知で確認した分のみ。過ぎた日は自動で無効）
-export const BONUS_EXTRA_DAYS = ["2026-12-16", "2026-12-23", "2026-12-29"];
+export const BONUS_EXTRA_DAYS = ["2027-01-02", "2027-01-07", "2027-01-09", "2027-01-13", "2027-01-20", "2027-01-27"];
 // 全価格で条件を統一する: 実質価格は常に決済分（PayPay残高0.5%+LINE連携2.5%）と
 // 当日ボーナス分まで差し引いた「今日の実質価格」。実測内訳があれば実測値を使う。
 export function todayEff(x) {

@@ -36,7 +36,7 @@
 <ul>
 <li>エントリーが必要です。</li>
 <li>対象ストアで+4%（上限5,000pt）または+9%（上限10,000pt）。対象ストアは日替わりです。</li>
-<li>さらに+2%や優良ストア+3%が付く日もあります（各上限5,000pt、1注文3,000円以上）。</li>
+<li>さらに+2%・優良ストア+3%の日は2027年1月2・7・9・13・20・27日です（各上限5,000pt、1注文3,000円以上、要エントリー、2027年1月1日公式確認）。</li>
 <li>対象金額は税抜・クーポン適用後の金額です。</li>
 </ul>
 <h2>対象ストアの確認方法</h2>
@@ -75,8 +75,8 @@
   else if(kind==='rakuten50')txt=label('楽天市場「5と0のつく日」',nextOf([5,10,15,20,25,30]));
   else if(kind==='rakuten18')txt=label('楽天市場「ご愛顧感謝デー」',nextOf([18]));
   else if(kind==='bonus'){
-    var extra=['2026-12-23','2026-12-29'].filter(function(s){return s>=now.toISOString().slice(0,10);});
-    txt='ボーナスストアPlusは<strong>毎日開催</strong>です。'+(extra.length?'さらに+2%の日は<strong>'+extra[0].replace(/-/g,'/')+'</strong>です。':'さらに+2%の次回は未定です（2027年1月分は公式未発表）。');
+    var extra=['2027-01-02', '2027-01-07', '2027-01-09', '2027-01-13', '2027-01-20', '2027-01-27'].filter(function(s){return s>=now.toISOString().slice(0,10);});
+    txt='ボーナスストアPlusは<strong>毎日開催</strong>です。'+(extra.length?'さらに+2%の日は<strong>'+extra[0].replace(/-/g,'/')+'</strong>です。':'さらに+2%の次回は未定です（2027年2月分は公式未発表）。');
   }
   else if(kind==='calendar'){
     txt=label('Yahoo!「5のつく日」',nextOf([5,15,25]))+label('楽天「5と0のつく日」',nextOf([5,10,15,20,25,30]))+label('楽天「ご愛顧感謝デー」',nextOf([18]));

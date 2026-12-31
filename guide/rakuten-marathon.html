@@ -86,8 +86,8 @@
   else if(kind==='rakuten50')txt=label('楽天市場「5と0のつく日」',nextOf([5,10,15,20,25,30]));
   else if(kind==='rakuten18')txt=label('楽天市場「ご愛顧感謝デー」',nextOf([18]));
   else if(kind==='bonus'){
-    var extra=['2026-12-23','2026-12-29'].filter(function(s){return s>=now.toISOString().slice(0,10);});
-    txt='ボーナスストアPlusは<strong>毎日開催</strong>です。'+(extra.length?'さらに+2%の日は<strong>'+extra[0].replace(/-/g,'/')+'</strong>です。':'さらに+2%の次回は未定です（2027年1月分は公式未発表）。');
+    var extra=['2027-01-02', '2027-01-07', '2027-01-09', '2027-01-13', '2027-01-20', '2027-01-27'].filter(function(s){return s>=now.toISOString().slice(0,10);});
+    txt='ボーナスストアPlusは<strong>毎日開催</strong>です。'+(extra.length?'さらに+2%の日は<strong>'+extra[0].replace(/-/g,'/')+'</strong>です。':'さらに+2%の次回は未定です（2027年2月分は公式未発表）。');
   }
   else if(kind==='calendar'){
     txt=label('Yahoo!「5のつく日」',nextOf([5,15,25]))+label('楽天「5と0のつく日」',nextOf([5,10,15,20,25,30]))+label('楽天「ご愛顧感謝デー」',nextOf([18]));
