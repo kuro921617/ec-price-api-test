@@ -25,6 +25,11 @@ export const ITEMS = {
   "switchbot-smart-daily-station": "SwitchBot スマートデイリーステーション",
   "belkin-boostcharge-100w": "Belkin BoostCharge 100W",
   "redmi-buds-8-lite": "REDMI Buds 8 Lite ブラック",
+  "aviot-te-c1": "AVIOT TE-C1",
+  "nf-acous-nm10": "NF ACOUS NM10",
+  "moondrop-mm3a": "MOONDROP MM3A",
+  "final-porta-black": "final PORTA BLACK",
+  "xiaomi-smart-band-11-ceramic": "Xiaomi Smart Band 11 セラミックエディション",
 };
 
 // 2商品比較ページの組み合わせ（slug同士）。ITEMSに無いslugを含む組は表示しない。
