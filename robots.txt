@@ -30,3 +30,5 @@ User-agent: CCBot
 Allow: /
 
 Sitemap: https://kaidoki-lab.pages.dev/sitemap.xml
+
+Sitemap: https://kuro921617.github.io/ec-price-api-test/all-sites.xml
