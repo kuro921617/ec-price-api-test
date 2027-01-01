@@ -3,7 +3,7 @@
 import { ITEMS, COMPARE_PAIRS } from "../_items.js";
 import { esc, yen, jstNow, todayEff, fetchItem, gnav, baseCss, gaTag, disclaimer, jsonLd } from "../_lib.js";
 
-export async function onRequestGet({ params }) {
+export async function onRequest({ params }) {
   const pair = String(params.pair || "").replace(/\.html$/, "");
   const found = COMPARE_PAIRS.find((p) => `${p[0]}-vs-${p[1]}` === pair);
   if (!found || !ITEMS[found[0]] || !ITEMS[found[1]]) return new Response("not found", { status: 404 });

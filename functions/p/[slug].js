@@ -3,7 +3,7 @@
 import { ITEMS, COMPARE_PAIRS } from "../_items.js";
 import { esc, yen, jstNow, todayEff, fetchItem, gnav, baseCss, gaTag, disclaimer, jsonLd } from "../_lib.js";
 
-export async function onRequestGet({ params }) {
+export async function onRequest({ params }) {
   const slug = String(params.slug || "").replace(/\.html$/, "");
   const name = ITEMS[slug];
   if (!name) return new Response("not found", { status: 404 });

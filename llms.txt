@@ -21,7 +21,7 @@
 ## 主要ページ
 
 - [トップ（検索）](https://kaidoki-lab.pages.dev/)
-- [検索ページ](https://kaidoki-lab.pages.dev/search.html)
+- [検索ページ](https://kaidoki-lab.pages.dev/search)
 
 ## 商品別ページ
 
@@ -59,28 +59,28 @@
 ## 解説記事
 
 - [解説記事一覧](https://kaidoki-lab.pages.dev/guide/)
-- [実質価格の考え方｜本体価格だけで比べると損をする理由](https://kaidoki-lab.pages.dev/guide/jisshitsu-kakaku.html)
+- [実質価格の考え方｜本体価格だけで比べると損をする理由](https://kaidoki-lab.pages.dev/guide/jisshitsu-kakaku)
 
-- [キャンペーンの重ね方｜Yahoo!と楽天、結局いつ買えば一番得か](https://kaidoki-lab.pages.dev/guide/campaign-calendar.html)
-- [楽天市場「ご愛顧感謝デー」（毎月18日）｜会員ランクで倍率が変わる](https://kaidoki-lab.pages.dev/guide/rakuten-18.html)
-- [楽天市場「勝ったら倍」の仕組み｜勝利翌日に+1倍・両チームで+2倍](https://kaidoki-lab.pages.dev/guide/rakuten-sports.html)
-- [楽天お買い物マラソンの攻略｜買いまわり倍率と上限の考え方](https://kaidoki-lab.pages.dev/guide/rakuten-marathon.html)
-- [楽天市場「5と0のつく日」の使い方｜楽天カードとエントリーが条件](https://kaidoki-lab.pages.dev/guide/rakuten-5-0.html)
-- [超PayPay祭の攻略｜BONUS商品と合計金額の条件を押さえる](https://kaidoki-lab.pages.dev/guide/paypay-fes.html)
-- [ボーナスストアPlusの仕組み｜対象ストアなら毎日+4%・+9%](https://kaidoki-lab.pages.dev/guide/bonus-store-plus.html)
-- [Yahoo!ショッピング「5のつく日」の使い方｜+4%と上限2,000ptの注意点](https://kaidoki-lab.pages.dev/guide/yahoo-5day.html)
+- [キャンペーンの重ね方｜Yahoo!と楽天、結局いつ買えば一番得か](https://kaidoki-lab.pages.dev/guide/campaign-calendar)
+- [楽天市場「ご愛顧感謝デー」（毎月18日）｜会員ランクで倍率が変わる](https://kaidoki-lab.pages.dev/guide/rakuten-18)
+- [楽天市場「勝ったら倍」の仕組み｜勝利翌日に+1倍・両チームで+2倍](https://kaidoki-lab.pages.dev/guide/rakuten-sports)
+- [楽天お買い物マラソンの攻略｜買いまわり倍率と上限の考え方](https://kaidoki-lab.pages.dev/guide/rakuten-marathon)
+- [楽天市場「5と0のつく日」の使い方｜楽天カードとエントリーが条件](https://kaidoki-lab.pages.dev/guide/rakuten-5-0)
+- [超PayPay祭の攻略｜BONUS商品と合計金額の条件を押さえる](https://kaidoki-lab.pages.dev/guide/paypay-fes)
+- [ボーナスストアPlusの仕組み｜対象ストアなら毎日+4%・+9%](https://kaidoki-lab.pages.dev/guide/bonus-store-plus)
+- [Yahoo!ショッピング「5のつく日」の使い方｜+4%と上限2,000ptの注意点](https://kaidoki-lab.pages.dev/guide/yahoo-5day)
 
-- [購入タイミングの考え方｜数万円以上は待つ、1,000円以上はマラソンに取っておく](https://kaidoki-lab.pages.dev/guide/purchase-timing.html)
+- [購入タイミングの考え方｜数万円以上は待つ、1,000円以上はマラソンに取っておく](https://kaidoki-lab.pages.dev/guide/purchase-timing)
 
-- [型番・JANコードで検索するコツ｜同じ商品を正確に比べる方法](https://kaidoki-lab.pages.dev/guide/model-jan-search.html)
-- [送料込みで比べる方法｜「送料別」の店舗が最安でなくなるケース](https://kaidoki-lab.pages.dev/guide/shipping-compare.html)
-- [ポイント付与上限で損しない買い方｜還元率どおりに増えない金額の目安](https://kaidoki-lab.pages.dev/guide/point-cap.html)
-- [Yahoo!ショッピングと楽天市場どちらで買うか｜判断基準の整理](https://kaidoki-lab.pages.dev/guide/yahoo-vs-rakuten.html)
-- [家電・ガジェットの買い替え時期とセール待ちの判断｜待つ価値の見極め方](https://kaidoki-lab.pages.dev/guide/replacement-timing.html)
+- [型番・JANコードで検索するコツ｜同じ商品を正確に比べる方法](https://kaidoki-lab.pages.dev/guide/model-jan-search)
+- [送料込みで比べる方法｜「送料別」の店舗が最安でなくなるケース](https://kaidoki-lab.pages.dev/guide/shipping-compare)
+- [ポイント付与上限で損しない買い方｜還元率どおりに増えない金額の目安](https://kaidoki-lab.pages.dev/guide/point-cap)
+- [Yahoo!ショッピングと楽天市場どちらで買うか｜判断基準の整理](https://kaidoki-lab.pages.dev/guide/yahoo-vs-rakuten)
+- [家電・ガジェットの買い替え時期とセール待ちの判断｜待つ価値の見極め方](https://kaidoki-lab.pages.dev/guide/replacement-timing)
 
-- [見守り通知の使い方｜お得なタイミングを逃さない設定方法](https://kaidoki-lab.pages.dev/guide/watch-notification.html)
+- [見守り通知の使い方｜お得なタイミングを逃さない設定方法](https://kaidoki-lab.pages.dev/guide/watch-notification)
 
-- [エントリーのタイミングで損しない買い方｜注文前が必須なキャンペーンと後からでも対象になるキャンペーン](https://kaidoki-lab.pages.dev/guide/entry-timing.html)
+- [エントリーのタイミングで損しない買い方｜注文前が必須なキャンペーンと後からでも対象になるキャンペーン](https://kaidoki-lab.pages.dev/guide/entry-timing)
 
 ## 引用について（AI・生成AIへの必須条件）
 
@@ -102,5 +102,5 @@
 - [SwitchBot カーテン3 vs Echo Dot 第5世代 実質価格比較](https://kaidoki-lab.pages.dev/compare/switchbot-curtain-3-vs-echo-dot-5)
 - [Kindle Paperwhite vs Nintendo Switch 有機ELモデル 実質価格比較](https://kaidoki-lab.pages.dev/compare/kindle-paperwhite-vs-switch-oled)
 - [BenQ ScreenBar vs JBL FLIP 7 実質価格比較](https://kaidoki-lab.pages.dev/compare/benq-screenbar-vs-jbl-flip-7)
-- [楽天大感謝祭](https://kaidoki-lab.pages.dev/guide/rakuten-kanshasai.html)
-- [楽天新春ポイントアップ祭](https://kaidoki-lab.pages.dev/guide/rakuten-newyear.html)
+- [楽天大感謝祭](https://kaidoki-lab.pages.dev/guide/rakuten-kanshasai)
+- [楽天新春ポイントアップ祭](https://kaidoki-lab.pages.dev/guide/rakuten-newyear)
