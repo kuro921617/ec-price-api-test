@@ -688,10 +688,40 @@ async function handleRequest(request, env, ctx) {
          FROM price_history WHERE jan=?1 ORDER BY date DESC LIMIT 365`).bind(jan).all().catch(() => null);
       return new Response(JSON.stringify({ jan, rows: ((res && res.results) || []).reverse() }), { headers });
     }
+    if (url.pathname === "/stats") {
+      if (!env.STATS_KEY || url.searchParams.get("key") !== env.STATS_KEY)
+        return new Response(JSON.stringify({ error: "unauthorized" }), { status: 401, headers });
+      const days = Math.min(90, Math.max(1, Number(url.searchParams.get("days")) || 30));
+      const since = new Date(Date.now() + 9 * 3600 * 1000 - (days - 1) * 86400000).toISOString().slice(0, 10);
+      const agg = async (prefix) => {
+        const byDay = {}, byItem = {}; let cursor;
+        do {
+          const list = await env.WATCH_KV.list({ prefix, cursor, limit: 1000 });
+          for (const k of list.keys) {
+            const rest = k.name.slice(prefix.length); const day = rest.slice(0, 10), item = rest.slice(11);
+            if (day < since) continue;
+            const n = Number(await env.WATCH_KV.get(k.name)) || 0;
+            byDay[day] = (byDay[day] || 0) + n; byItem[item] = (byItem[item] || 0) + n;
+          }
+          cursor = list.list_complete ? null : list.cursor;
+        } while (cursor);
+        return { byDay, top: Object.entries(byItem).sort((a, b) => b[1] - a[1]).slice(0, 50) };
+      };
+      const [pv, sq] = await Promise.all([agg("pv:"), agg("sq:")]);
+      return new Response(JSON.stringify({ since, days, pv, searches: sq }), { headers });
+    }
     if (url.pathname === "/health") return new Response(JSON.stringify({ ok: true }), { headers });
     if (url.pathname !== "/search") return new Response("not found", { status: 404 });
     const q = normalizeQuery(url.searchParams.get("q") || "");
     if (!q) return new Response(JSON.stringify({ rows: [] }), { headers });
+    if (env.WATCH_KV && ctx && ctx.waitUntil) ctx.waitUntil((async () => {
+      try {
+        const day = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+        const key = "sq:" + day + ":" + q.slice(0, 60);
+        const cur = Number(await env.WATCH_KV.get(key)) || 0;
+        await env.WATCH_KV.put(key, String(cur + 1), { expirationTtl: 86400 * 400 });
+      } catch (e) {}
+    })());
 
     const isJan = /^\d{13}$/.test(q);
     let hits;
